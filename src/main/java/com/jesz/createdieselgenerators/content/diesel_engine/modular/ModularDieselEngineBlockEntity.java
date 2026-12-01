@@ -191,7 +191,7 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
         if (isOverStressed())
             return;
 
-        fuelDebt += (length * cachedBurnRate) * getFuelThrottle();
+        fuelDebt += length * cachedBurnRate * getFuelThrottle() * upgrade.getBurnRateMultiplier(this);
         while (fuelDebt >= 1f) {
             CDGInv.drain(tankInventory, CDGFluids.MB, false);
             fuelDebt -= 1f;

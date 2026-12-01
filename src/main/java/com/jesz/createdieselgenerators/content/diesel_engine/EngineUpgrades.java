@@ -53,6 +53,10 @@ public interface EngineUpgrades {
         return 1f;
     }
 
+    default <T extends SmartBlockEntity & IEngine> float getBurnRateMultiplier(T engine) {
+        return 1f;
+    }
+
     default <T extends SmartBlockEntity & IEngine> float getVolume(T engine) {
         return 0.5f;
     }
@@ -117,6 +121,11 @@ public interface EngineUpgrades {
         @Override
         public <T extends SmartBlockEntity & IEngine> float getPitchMultiplier(T engine) {
             return 1.5f;
+        }
+
+        @Override
+        public <T extends SmartBlockEntity & IEngine> float getBurnRateMultiplier(T engine) {
+            return CDGConfig.server().TURBOCHARGED_ENGINE_BURN_RATE_MULTIPLIER.get();
         }
     }
 }
