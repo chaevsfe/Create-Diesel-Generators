@@ -146,7 +146,7 @@ public class HugeDieselEngineBlockEntity extends SmartBlockEntity implements IHa
                 return;
             }
 
-            fuelDebt += cachedBurnRate * getFuelThrottle();
+            fuelDebt += cachedBurnRate * getFuelThrottle() * upgrade.getBurnRateMultiplier(this);
             while (fuelDebt >= 1f) {
                 CDGInv.drain(tank.getPrimaryHandler(), CDGFluids.MB, false);
                 fuelDebt -= 1f;
