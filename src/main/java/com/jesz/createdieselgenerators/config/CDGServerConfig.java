@@ -5,7 +5,7 @@ import com.zurrtum.create.catnip.config.ConfigBase;
 public class CDGServerConfig extends ConfigBase {
     public final ConfigGroup engines = group(0, "diesel_engines", "Diesel Engines");
     public final ConfigFloat TURBOCHARGED_ENGINE_MULTIPLIER = f(2.0f, 0.0f, Float.MAX_VALUE, "turbocharged_engine_speed_multiplier", "Turbocharged Diesel Engine speed multiplier.");
-    public final ConfigFloat TURBOCHARGED_ENGINE_BURN_RATE_MULTIPLIER = f(1.0f, 0.0f, Float.MAX_VALUE, "turbocharged_engine_burn_rate_multiplier", "Turbocharged Diesel Engine burn rate multiplier.");
+    public final ConfigFloat TURBOCHARGED_ENGINE_BURN_RATE_MULTIPLIER = f(1.0f, 0.0f, 64.0f, "turbocharged_engine_burn_rate_multiplier", "Turbocharged Diesel Engine burn rate multiplier.");
     public final ConfigBool NORMAL_ENGINES = b(true, "normal_diesel_engines", "Whether Normal Diesel Engines are enabled.");
     public final ConfigBool MODULAR_ENGINES = b(true, "modular_diesel_engines", "Whether Modular Diesel Engines are enabled.");
     public final ConfigBool HUGE_ENGINES = b(true, "huge_diesel_engines", "Whether Huge Diesel Engines are enabled.");
