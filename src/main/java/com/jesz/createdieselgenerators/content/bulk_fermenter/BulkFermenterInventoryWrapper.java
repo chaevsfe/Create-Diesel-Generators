@@ -5,7 +5,12 @@ import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 
 public class BulkFermenterInventoryWrapper implements ItemInventory {
+    private final BulkFermenterBlockEntity fermenter;
     private Container itemHandler;
+
+    public BulkFermenterInventoryWrapper(BulkFermenterBlockEntity fermenter) {
+        this.fermenter = fermenter;
+    }
 
     public void setItemHandler(Container itemHandler) {
         this.itemHandler = itemHandler;
@@ -29,7 +34,22 @@ public class BulkFermenterInventoryWrapper implements ItemInventory {
 
     @Override
     public boolean canPlaceItem(int slot, ItemStack stack) {
-        return itemHandler != null && itemHandler.canPlaceItem(slot, stack);
+        if (itemHandler == null || !itemHandler.canPlaceItem(slot, stack))
+            return false;
+        if (fermenter.packagerMode)
+            return true;
+        int firstEmpty = -1;
+        for (int i = 0; i < itemHandler.getContainerSize(); i++) {
+            ItemStack existing = itemHandler.getItem(i);
+            if (existing.isEmpty()) {
+                if (firstEmpty < 0)
+                    firstEmpty = i;
+                continue;
+            }
+            if (ItemStack.isSameItemSameComponents(existing, stack))
+                return i == slot;
+        }
+        return slot == firstEmpty;
     }
 
     @Override
