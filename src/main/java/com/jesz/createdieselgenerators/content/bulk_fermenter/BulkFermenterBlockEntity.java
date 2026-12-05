@@ -54,7 +54,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
 
     private static final int MAX_SIZE = 3;
     Container itemHandler;
-    BulkFermenterInventoryWrapper itemCapability = new BulkFermenterInventoryWrapper();
+    BulkFermenterInventoryWrapper itemCapability = new BulkFermenterInventoryWrapper(this);
     public ItemStackHandler inventory;
     FluidInventory fluidCapability;
     BulkFermenterFluidHandler tankInventory;
