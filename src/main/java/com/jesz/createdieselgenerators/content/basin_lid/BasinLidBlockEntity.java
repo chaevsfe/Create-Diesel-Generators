@@ -74,7 +74,7 @@ public class BasinLidBlockEntity extends BasinOperatingBlockEntity {
             progress = (float) processingTime / fermenting.getProcessingDuration();
         else {
             if (processingTime != -1) {
-                Recipe<?> recipe = this.getMatchingRecipes();
+                Recipe<?> recipe = running ? this.getMatchingRecipes() : null;
                 if (recipe != null)
                     this.currentRecipe = recipe;
                 else
