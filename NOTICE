@@ -48,27 +48,36 @@ From Create, under Create's terms (All Rights Reserved): the models
 models/block/powered_engine_shaft.json and
 models/block/pumpjack_hole/block_flat.json and block_open.json, the same as
 Create's powered_shaft and encased_fluid_pipe models; the andesite girder
-models in models/block/andesite_girder/ and andesite_girder_encased_shaft/,
-built on Create's metal girder models; the distillation tank models in
-models/block/distillation_tank/, built on Create's fluid tank models; the gauge
-models models/block/bulk_fermenter_gauge.json and distillation_tank/gauge.json,
-made of the elements of Create's steam engine gauge model; the cog of the
-chemical turret's models in models/block/chemical_turret/, made of elements of
-Create's millstone cog model; and the textures
-textures/block/pumpjack_bearing_top.png and pumpjack_hole_pipe.png, the same
-images as Create's bearing_top and encased_pipe textures. Edited from Create's
-textures, and the parts that come from Create stay under Create's terms:
-pumpjack_hole_base.png and pumpjack_bearing_side.png in textures/block/, from
-Create's encased_pipe and clockwork_bearing_side textures; the andesite girder
-textures, from Create's girder textures; the gauge textures
-bulk_fermenter_gauge.png and distillation_tower/gauge.png, from Create's
-boiler_gauge texture; gas_burner.png, from Create's blaze_heater_brazier
-texture; the distillation tank textures in textures/block/distillation_tower/,
-from Create's fluid tank textures (apart from the gauge, named above, and the
-tank top, named under Minecraft below); chemical_sprayer_turret.png, which
-holds parts of Create's copper_underside and encased_pipe textures;
+models in models/block/andesite_girder/ and andesite_girder_encased_shaft/ and
+the girder strut models andesite_girder.json and andesite_girder_item.json in
+models/block/girder_strut/, built on Create's metal girder models; the
+distillation tank models in models/block/distillation_tank/, built on Create's
+fluid tank models; the gauge models models/block/bulk_fermenter_gauge.json and
+distillation_tank/gauge.json, made of the elements of Create's steam engine
+gauge model; the cog of the chemical turret's models in
+models/block/chemical_turret/, made of elements of Create's millstone cog
+model; and the textures textures/block/pumpjack_bearing_top.png and
+pumpjack_hole_pipe.png, the same images as Create's bearing_top and
+encased_pipe textures. Edited from Create's textures, and the parts that come
+from Create stay under Create's terms: pumpjack_hole_base.png and
+pumpjack_bearing_side.png in textures/block/, from Create's encased_pipe and
+bearing side textures; the andesite girder textures, from Create's girder
+textures; the gauge textures bulk_fermenter_gauge.png and
+distillation_tower/gauge.png, from Create's boiler_gauge texture;
+gas_burner.png, from Create's blaze_heater_brazier and encased_pipe textures;
+the distillation tank textures in textures/block/distillation_tower/, from
+Create's fluid tank textures (apart from the gauge, named above, and the tank
+top, named under Minecraft below); chemical_sprayer_turret.png, which holds
+parts of Create's copper_underside and encased_pipe textures;
 diesel_engine_big.png and its connected textures, which hold parts of Create's
-smart_observer_top texture; the oil barrel textures in
+smart_observer_top texture; diesel_engine.png, which holds parts of Create's
+brass tunnel top and smart_observer_top textures; diesel_engine_base.png, which
+holds part of Create's encased_pipe texture; diesel_engine_big_pipe.png, which
+holds parts of Create's encased_pipe and smart_observer_top textures;
+engine_piston_block.png, which holds parts of Create's brass_block texture;
+fluid_coupling.png, which holds parts of Create's hose_pulley and
+andesite_block textures; pumpjack_crank.png, which holds parts of Create's
+chute and andesite_casing_piston textures; the oil barrel textures in
 textures/block/oil_barrel/, from Create's item vault textures; the biodiesel,
 crude oil, diesel, ethanol and gasoline fluids (<name>_still.png and
 <name>_flow.png in textures/block/) and the cement fluids in
@@ -90,10 +99,12 @@ Minecraft's chiseled_copper texture, which Create also uses as its fluid tank
 top. Edited from Minecraft's textures, and the parts that come from Minecraft
 remain the property of Mojang Studios: every bucket item, drawn on Minecraft's
 bucket texture (the crude oil and cement buckets by way of Create's honey
-bucket); and the track layers bag textures in textures/item/, recoloured from
+bucket); textures/block/chip_wood_beam_top.png, from Minecraft's oak_log_top
+texture; and the track layers bag textures in textures/item/, recoloured from
 Minecraft's bundle textures.
 
 The mod icon, icon.png at the root of the jar, was rendered for this port from
-upstream's diesel engine item model. Besides upstream's diesel engine textures
-it shows Create's shaft textures (assets/create/textures/block/axis.png and
+upstream's diesel engine item model. Besides upstream's diesel engine textures,
+which include the Create parts of diesel_engine.png named above, it shows
+Create's shaft textures (assets/create/textures/block/axis.png and
 axis_top.png), which stay under Create's terms.
