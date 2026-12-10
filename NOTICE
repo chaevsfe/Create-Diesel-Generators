@@ -56,7 +56,14 @@ fluid tank models; the gauge models models/block/bulk_fermenter_gauge.json and
 distillation_tank/gauge.json, made of the elements of Create's steam engine
 gauge model; the cog of the chemical turret's models in
 models/block/chemical_turret/, made of elements of Create's millstone cog
-model; and the textures textures/block/pumpjack_bearing_top.png and
+model; the huge diesel engine's piston, linkage, shaft connector and item
+models in models/block/huge_diesel_engine/, which hold boxes of Create's steam
+engine and powered shaft models; the vertical diesel engine model
+models/block/diesel_engine/block_vertical.json, which holds boxes of Create's
+fluid pipe models; the item models of the diesel engine, modular diesel
+engine, burner, fluid coupling and pumpjack crank, which hold the box of
+Create's shaft model; and the textures textures/block/pumpjack_bearing_top.png
+and
 pumpjack_hole_pipe.png, the same images as Create's bearing_top and
 encased_pipe textures. Edited from Create's textures, and the parts that come
 from Create stay under Create's terms: pumpjack_hole_base.png and
