@@ -15,7 +15,6 @@ import com.zurrtum.create.AllItemTags;
 import com.jesz.createdieselgenerators.registrate.entry.ItemEntry;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ToolMaterial;
 
 import static com.jesz.createdieselgenerators.CreateDieselGenerators.REGISTRATE;
 
@@ -63,7 +62,6 @@ public class CDGItems {
 
     public static final ItemEntry<HammerItem> HAMMER = REGISTRATE.item("hammer", HammerItem::new)
             .properties(p -> p.durability(128))
-            .properties(p -> ToolMaterial.IRON.applyToolProperties(p, net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE, 6.0F, -3.1F, 0.0F))
             .properties(p -> p.attributes(HammerItem.attributes()))
             .register();
 
