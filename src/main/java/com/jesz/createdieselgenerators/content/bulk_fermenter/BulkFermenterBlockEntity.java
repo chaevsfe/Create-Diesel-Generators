@@ -45,9 +45,11 @@ import com.zurrtum.create.infrastructure.items.CombinedInvWrapper;
 
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 import java.util.stream.Collectors;
 import net.minecraft.world.entity.EntityType;
 import com.jesz.createdieselgenerators.CDGFluids;
+import com.jesz.createdieselgenerators.foundation.CDGInv;
 
 @EnvironmentInterface(value = EnvType.CLIENT, itf = IHaveGoggleInformation.class)
 public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainerFluidItem, IHaveGoggleInformation {
@@ -330,9 +332,21 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
         if (controller.equals(this.controller))
             return;
         this.controller = controller;
+        moveExtraTanksToController();
         refreshCapability();
         setChanged();
         sendData();
+    }
+
+    private void moveExtraTanksToController() {
+        BulkFermenterBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null || controllerBE == this)
+            return;
+        for (int tank = 1; tank < tankInventory.size(); tank++) {
+            FluidStack inTank = tankInventory.getStack(tank);
+            if (!inTank.isEmpty())
+                inTank.decrement(CDGInv.fill(controllerBE.tankInventory, inTank, false));
+        }
     }
 
     public void refreshCapability() {
@@ -674,6 +688,23 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
         @Override
         public int getMaxAmountPerStack() {
             return capacity;
+        }
+
+        @Override
+        public boolean isValid(int slot, FluidStack stack) {
+            return slot == tankFor(tankCount, this::getStack, stack) && getStack(slot).getAmount() < capacity;
+        }
+
+        static int tankFor(int tankCount, IntFunction<FluidStack> contents, FluidStack stack) {
+            int empty = -1;
+            for (int tank = 0; tank < tankCount; tank++) {
+                FluidStack inTank = contents.apply(tank);
+                if (!inTank.isEmpty() && FluidStack.areFluidsAndComponentsEqualIgnoreCapacity(inTank, stack))
+                    return tank;
+                if (inTank.isEmpty() && empty < 0)
+                    empty = tank;
+            }
+            return empty;
         }
 
         @Override
