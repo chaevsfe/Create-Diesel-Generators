@@ -294,6 +294,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
 
     public void applyFluidTankSize(int blocks) {
         tankInventory.setCapacity(blocks * getCapacityMultiplier());
+        tankInventory.getStack(0).capAmount(tankInventory.getCapacity());
     }
 
     @Override
@@ -547,6 +548,11 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
     @Override
     public FluidStack getFluid(int tank) {
         return tankInventory.getStack(tank).copy();
+    }
+
+    @Override
+    public boolean matches(FluidStack stack, FluidStack otherStack) {
+        return FluidStack.areFluidsAndComponentsEqualIgnoreCapacity(stack, otherStack);
     }
 
     public BulkFermentingRecipe getRecipe() {
