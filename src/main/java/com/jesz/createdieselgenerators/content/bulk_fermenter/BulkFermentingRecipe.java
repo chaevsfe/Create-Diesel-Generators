@@ -51,18 +51,16 @@ public class BulkFermentingRecipe extends CDGProcessingRecipe<RecipeInput> {
         int slots = items.getContainerSize();
         int[] consumedFromSlot = new int[slots];
         for (SizedIngredient ingredient : getIngredients()) {
-            boolean satisfied = false;
-            for (int slot = 0; slot < slots; slot++) {
+            int required = ingredient.getCount();
+            for (int slot = 0; slot < slots && required > 0; slot++) {
                 ItemStack inSlot = items.getItem(slot);
                 if (inSlot.isEmpty() || !ingredient.test(inSlot))
                     continue;
-                if (inSlot.getCount() - consumedFromSlot[slot] < ingredient.getCount())
-                    continue;
-                consumedFromSlot[slot] += ingredient.getCount();
-                satisfied = true;
-                break;
+                int taken = Math.min(required, inSlot.getCount() - consumedFromSlot[slot]);
+                consumedFromSlot[slot] += taken;
+                required -= taken;
             }
-            if (!satisfied)
+            if (required > 0)
                 return false;
         }
 
