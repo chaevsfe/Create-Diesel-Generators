@@ -1,8 +1,14 @@
 package com.jesz.createdieselgenerators.mixins;
 
+import com.jesz.createdieselgenerators.content.fluids.CDGFluid;
 import com.jesz.createdieselgenerators.mixin_interfaces.IEntity;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.spongepowered.asm.mixin.Mixin;
@@ -27,6 +33,11 @@ public abstract class EntityMixin implements IEntity {
     public void createdieselgenerators$save(ValueOutput output, CallbackInfoReturnable<Boolean> cir) {
         if (create_diesel_generators$turretPos != null)
             output.store("TurretPos", BlockPos.CODEC, create_diesel_generators$turretPos);
+    }
+
+    @WrapOperation(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/material/FluidState;is(Lnet/minecraft/tags/TagKey;)Z"))
+    private boolean createdieselgenerators$startSwimming(FluidState state, TagKey<Fluid> tag, Operation<Boolean> original) {
+        return original.call(state, tag) || state.getType() instanceof CDGFluid;
     }
 
     @Override

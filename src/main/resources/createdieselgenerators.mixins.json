@@ -7,6 +7,7 @@
   "mixins": [
     "CopycatBlockMixin",
     "CreeperMixin",
+    "EntityFluidInteractionMixin",
     "EntityMixin",
     "GenericItemEmptyingMixin",
     "ItemEntityMixin",
