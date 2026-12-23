@@ -162,7 +162,7 @@ public class ModularDieselEngineBlock extends HorizontalKineticBlock implements 
             FluidStack contained = itemTank.getStack(0);
             if (contained.isEmpty())
                 return InteractionResult.TRY_WITH_EMPTY_HAND;
-            if (!tank.getStack(0).isEmpty())
+            if ((stack.getItem() instanceof BucketItem || stack.is(Items.MILK_BUCKET)) && !tank.getStack(0).isEmpty())
                 return InteractionResult.FAIL;
 
             int filled = CDGInv.fill(tank, contained, false);
