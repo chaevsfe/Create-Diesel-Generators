@@ -48,9 +48,7 @@ public class WireCuttersItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        SingleRecipeInput inv = new SingleRecipeInput(itemInOtherHand);
-        Optional<RecipeHolder<WireCuttingRecipe>> recipe = level instanceof ServerLevel serverLevel ? serverLevel.recipeAccess().getRecipeFor(CDGRecipes.WIRE_CUTTING.getType(), inv, level) : Optional.empty();
-        if (recipe.isPresent()) {
+        if (level.recipeAccess().propertySet(CDGRecipes.WIRE_CUTTING_INPUT).test(itemInOtherHand)) {
             ItemStack processingItem = itemInOtherHand.copy();
             itemInOtherHand.shrink(1);
             processingItem.setCount(1);
@@ -76,6 +74,8 @@ public class WireCuttersItem extends Item {
 
             stack.remove(CDGDataComponents.PROCESSING_ITEM);
 
+            if (level.isClientSide())
+                return stack;
             if (recipe.isEmpty()) {
                 player.getInventory().placeItemBackInInventory(processingItem);
                 return stack;
