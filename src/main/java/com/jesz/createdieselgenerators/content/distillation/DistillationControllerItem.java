@@ -51,7 +51,7 @@ public class DistillationControllerItem extends Item {
         }
 
         FluidInventory tank = CDGInv.fluidsAt(context.getLevel(), ftbe.getBlockPos());
-        FluidStack fluidInTank = tank.getStack(0);
+        FluidStack fluidInTank = tank.getStack(0).copy();
         List<BlockPos> positions = new ArrayList<>();
 
         for (int y = 0; y < height; y++) {
