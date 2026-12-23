@@ -5,7 +5,6 @@
   "package": "com.jesz.createdieselgenerators.mixins",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
-    "ContraptionMixin",
     "CopycatBlockMixin",
     "CreeperMixin",
     "DataFixersMixin",
