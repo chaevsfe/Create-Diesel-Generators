@@ -204,7 +204,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                 }
 
                 if (currentRecipe.getRequiredHeat().testBlazeBurner(highestHeatLevel)) {
-                    for (int j = 0; j < numberOfHighestHeat; j++)
+                    for (int j = 0; j < numberOfHighestHeat && hasRoomForResults(currentRecipe); j++)
                     {
                         if (tankInventory.getFluid().getAmount() >= currentRecipe.getFluidIngredients().get(0).amount()) {
                             CDGInv.drain(tankInventory, currentRecipe.getFluidIngredients().get(0).amount(), false);
@@ -259,6 +259,16 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
         }
         if (fluidLevel != null)
             fluidLevel.tickChaser();
+    }
+
+    private boolean hasRoomForResults(DistillationRecipe recipe) {
+        for (int i = 0; i < recipe.getFluidResults().size(); i++) {
+            if (!(level.getBlockEntity(getBlockPos().above(i + 1)) instanceof DistillationTankBlockEntity be) || !isSameMultiBlock(be))
+                return false;
+            if (CDGInv.getSpace(be.tankInventory) < recipe.getFluidResults().get(i).getAmount())
+                return false;
+        }
+        return true;
     }
 
     @Override
