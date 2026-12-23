@@ -18,6 +18,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.FluidState;
@@ -37,22 +38,25 @@ public class GameEvents {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> new CDGCommands(dispatcher));
         LootTableEvents.ALL_LOADED.register((resourceManager, registry) -> {
-            ReverseLootTable.ALL.clear();
-            registry.listElements().forEach(holder -> indexLootTable(holder.key().identifier(), holder.value()));
+            Map<Item, List<EntityType<?>>> drops = new HashMap<>();
+            registry.listElements().forEach(holder -> indexLootTable(drops, holder.key().identifier(), holder.value()));
+            ReverseLootTable.setLoaded(drops);
         });
         ServerTickEvents.END_LEVEL_TICK.register(GameEvents::onServerTick);
         FuelValueEvents.BUILD.register((builder, context) -> builder.add(CDGItems.WOOD_CHIPS.get(), CDGItems.WOOD_CHIPS.get().getBurnTime()));
     }
 
-    private static void indexLootTable(Identifier tableId, LootTable table) {
+    private static void indexLootTable(Map<Item, List<EntityType<?>>> drops, Identifier tableId, LootTable table) {
         if (tableId == null || !tableId.getPath().startsWith("entities/"))
             return;
-        String path = tableId.getPath().replaceAll("entities/", "");
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.fromNamespaceAndPath(tableId.getNamespace(), path));
+        String mob = tableId.getPath().split("/", 3)[1];
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.fromNamespaceAndPath(tableId.getNamespace(), mob)).orElse(null);
+        if (type == null)
+            return;
         ((LootTableAccessor) table).getPools().forEach(pool -> {
             for (LootPoolEntryContainer entry : ((LootPoolAccessor) pool).getEntries())
                 if (entry instanceof LootItemAccessor lootItem) {
-                    List<EntityType<?>> types = ReverseLootTable.ALL.computeIfAbsent(lootItem.getItem().value(), s -> new ArrayList<>());
+                    List<EntityType<?>> types = drops.computeIfAbsent(lootItem.getItem().value(), s -> new ArrayList<>());
                     if (!types.contains(type))
                         types.add(type);
                 }
