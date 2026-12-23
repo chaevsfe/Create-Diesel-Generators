@@ -42,6 +42,7 @@ public class OilBarrelMountedStorage extends WrapperMountedFluidStorage<OilBarre
         if (be instanceof OilBarrelBlockEntity tank) {
             if (!tank.isController()) {
                 tank.movedFluid = this.wrapped.getFluid();
+                tank.movedCapacity = getCapacity();
                 return;
             }
             FluidTank inventory = tank.tankInventory;
