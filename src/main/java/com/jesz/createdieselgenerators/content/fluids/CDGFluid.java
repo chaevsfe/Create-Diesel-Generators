@@ -7,9 +7,14 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 
 public final class CDGFluid {
     private CDGFluid() {
+    }
+
+    public static boolean is(Fluid fluid) {
+        return fluid instanceof Still || fluid instanceof Flowing;
     }
 
     static void dropBlockContents(LevelAccessor level, BlockPos pos, BlockState state) {
