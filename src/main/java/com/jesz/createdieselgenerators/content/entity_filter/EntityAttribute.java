@@ -15,7 +15,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
 
@@ -89,10 +88,7 @@ public interface EntityAttribute {
         if (stack.getItem() instanceof SpawnEggItem item)
             list.add(item.getType(stack));
 
-        for (Map.Entry<Item, List<EntityType<?>>> entry : ReverseLootTable.ALL.entrySet()) {
-            if (entry.getKey() == stack.getItem())
-                list.addAll(entry.getValue());
-        }
+        list.addAll(ReverseLootTable.getSynced(stack.getItem()));
         return list;
     }
 
