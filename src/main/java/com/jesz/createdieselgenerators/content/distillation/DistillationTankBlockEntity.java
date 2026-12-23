@@ -744,6 +744,11 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                 .copy();
     }
 
+    @Override
+    public boolean matches(FluidStack stack, FluidStack otherStack) {
+        return FluidStack.areFluidsAndComponentsEqualIgnoreCapacity(stack, otherStack);
+    }
+
     public void updateVerticalMulti() {
         BlockState state = this.getBlockState();
         if (DistillationTankBlock.isTank(state)) { // safety
