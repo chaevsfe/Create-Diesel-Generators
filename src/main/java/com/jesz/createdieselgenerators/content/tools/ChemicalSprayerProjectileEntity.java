@@ -183,7 +183,24 @@ public class ChemicalSprayerProjectileEntity extends AbstractHurtingProjectile {
             }
         }
 
+        accelerationPower = 0;
         super.tick();
+        setDeltaMovement(getDeltaMovement().scale(isInWater() ? 0.8 : 0.95));
+    }
+
+    @Override
+    protected float getInertia() {
+        return 1;
+    }
+
+    @Override
+    protected float getLiquidInertia() {
+        return 1;
+    }
+
+    @Override
+    protected ParticleOptions getTrailParticle() {
+        return null;
     }
 
     @Override
