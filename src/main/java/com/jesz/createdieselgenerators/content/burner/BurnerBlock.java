@@ -6,6 +6,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -50,12 +51,11 @@ public class BurnerBlock extends HorizontalAxisKineticBlock implements IBE<Burne
         super.createBlockStateDefinition(builder);
     }
 
-    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
-        if (state.getValue(LIT) && entity instanceof LivingEntity) {
+    @Override
+    protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effectApplier, boolean isPrecise) {
+        if (state.getValue(LIT) && entity instanceof LivingEntity)
             entity.hurt(level.damageSources().campfire(), 1);
-        }
-
-        
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
     }
 
     @Override
