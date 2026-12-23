@@ -12,6 +12,7 @@ import com.zurrtum.create.content.logistics.item.filter.attribute.ItemAttribute;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -39,6 +40,11 @@ import net.minecraft.world.item.component.TooltipDisplay;
 import java.util.function.Consumer;
 
 public class EntityFilterItem extends Item implements MenuProvider {
+
+    @Override
+    public Component getDisplayName() {
+        return components().getOrDefault(DataComponents.ITEM_NAME, CommonComponents.EMPTY);
+    }
 
     @Override
     public MenuBase<?> createMenu(int id, Inventory inventory, Player player, RegistryFriendlyByteBuf buffer) {

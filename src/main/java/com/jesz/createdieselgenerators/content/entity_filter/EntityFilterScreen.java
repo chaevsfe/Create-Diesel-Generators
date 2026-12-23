@@ -82,7 +82,7 @@ public class EntityFilterScreen extends AbstractFilterScreen<EntityFilterMenu> {
 
         handleIndicators();
 
-        attributeSelectorLabel = new Label(leftPos + 43, topPos + 31, Component.empty()).colored(0xF3EBDE)
+        attributeSelectorLabel = new Label(leftPos + 43, topPos + 31, Component.empty()).colored(0xFFF3EBDE)
                 .withShadow();
         attributeSelector = new SelectionScrollInput(leftPos + 39, topPos + 26, 137, 18);
         attributeSelector.forOptions(Arrays.asList(Component.empty()));
