@@ -179,8 +179,15 @@ public class TrackLayersBagItem extends Item {
                         SoundSource.BLOCKS, 0.75f, 1);
                 return InteractionResult.SUCCESS;
             }
-            return ((TrackBlockItem) tracks.getItem()).place(new BlockPlaceContext(
+            InteractionResult result = ((TrackBlockItem) tracks.getItem()).place(new BlockPlaceContext(
                     context.getLevel(), context.getPlayer(), context.getHand(), tracks, ((UseOnContextInvoker)context).cdg_getHitResult()));
+            if (result.consumesAction()) {
+                if (tracks.isEmpty())
+                    bag.remove(CDGDataComponents.TRACKS);
+                else
+                    bag.set(CDGDataComponents.TRACKS, new TrackLayersBagItemDataComponent(tracks));
+            }
+            return result;
         }
 
         if (player.isShiftKeyDown()) {
