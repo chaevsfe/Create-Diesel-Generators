@@ -14,6 +14,7 @@ import com.zurrtum.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.jesz.createdieselgenerators.content.fluids.CDGFluidTank;
+import com.jesz.createdieselgenerators.content.fluids.MultiblockFluidInventory;
 import com.zurrtum.create.client.foundation.item.TooltipHelper;
 import com.zurrtum.create.foundation.recipe.RecipeFinder;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
@@ -486,8 +487,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
     }
 
     private FluidInventory handlerForCapability() {
-        return isController() ? tankInventory
-                : getControllerBE() != null ? getControllerBE().handlerForCapability() : new FluidTank(0);
+        return new MultiblockFluidInventory<>(this, be -> be.tankInventory);
     }
 
     @Override

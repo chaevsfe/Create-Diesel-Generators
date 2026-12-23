@@ -12,6 +12,7 @@ import com.zurrtum.create.content.processing.burner.BlazeBurnerBlock;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.jesz.createdieselgenerators.content.fluids.CDGFluidTank;
+import com.jesz.createdieselgenerators.content.fluids.MultiblockFluidInventory;
 import com.zurrtum.create.foundation.recipe.RecipeFinder;
 import com.zurrtum.create.client.foundation.utility.CreateLang;
 import com.zurrtum.create.infrastructure.config.AllConfigs;
@@ -387,9 +388,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
     }
 
     private FluidInventory handlerForCapability() {
-        return isController() ?
-                tankInventory :
-                getControllerBE() != null ? getControllerBE().handlerForCapability() : new BulkFermenterFluidHandler(0, 0, fs -> {});
+        return new MultiblockFluidInventory<>(this, be -> be.tankInventory);
     }
 
     @Override
