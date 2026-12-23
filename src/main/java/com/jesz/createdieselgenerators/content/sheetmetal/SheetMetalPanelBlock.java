@@ -8,8 +8,10 @@ import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import com.zurrtum.create.catnip.placement.IPlacementHelper;
 import com.zurrtum.create.catnip.placement.PlacementHelpers;
 import com.zurrtum.create.catnip.placement.PlacementOffset;
+import com.zurrtum.create.foundation.block.ProperWaterloggedBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResult;
@@ -20,16 +22,18 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -38,7 +42,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 import java.util.function.Predicate;
 
-public class SheetMetalPanelBlock extends Block implements SimpleWaterloggedBlock, IWrenchable {
+public class SheetMetalPanelBlock extends Block implements ProperWaterloggedBlock, IWrenchable {
     public static BooleanProperty ROLL = BooleanProperty.create("roll");
     public static BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static EnumProperty<Direction> FACING = BlockStateProperties.FACING;
@@ -54,10 +58,22 @@ public class SheetMetalPanelBlock extends Block implements SimpleWaterloggedBloc
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return super.getStateForPlacement(context)
+        return withWater(super.getStateForPlacement(context)
                 .setValue(FACING, context.getNearestLookingDirection().getOpposite())
-                .setValue(ROLL, context.getNearestLookingDirection().getAxis().isVertical() && context.getHorizontalDirection().getAxis() == Direction.Axis.X);
+                .setValue(ROLL, context.getNearestLookingDirection().getAxis().isVertical() && context.getHorizontalDirection().getAxis() == Direction.Axis.X), context);
     }
+
+    @Override
+    protected FluidState getFluidState(BlockState state) {
+        return fluidState(state);
+    }
+
+    @Override
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess tickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+        updateWater(level, tickAccess, state, pos);
+        return super.updateShape(state, level, tickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         return AllShapes.CASING_2PX.get(state.getValue(FACING));
