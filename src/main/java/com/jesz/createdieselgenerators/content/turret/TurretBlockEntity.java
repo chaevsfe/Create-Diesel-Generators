@@ -107,7 +107,8 @@ public class TurretBlockEntity extends KineticBlockEntity {
         t++;
         if (t >= 40) {
             t = 0;
-            updateTargetedEntity();
+            if (!level.isClientSide())
+                updateTargetedEntity();
         }
         if (t % 8 == 0 && sync) {
             sendData();
