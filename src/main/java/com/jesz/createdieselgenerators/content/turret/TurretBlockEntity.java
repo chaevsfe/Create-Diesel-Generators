@@ -219,6 +219,8 @@ public class TurretBlockEntity extends KineticBlockEntity {
         super.remove();
         if(controllingEntity != null)
             ((IEntity)controllingEntity).setTurretPos(null);
+        if (controllingPlayer != null)
+            ((IEntity) controllingPlayer).setTurretPos(null);
     }
 
     public void updateTargetedEntity(){
@@ -291,7 +293,7 @@ public class TurretBlockEntity extends KineticBlockEntity {
         if(level.isClientSide())
             AllSoundEvents.CONTROLLER_CLICK.play(level, player, worldPos);
         BlockPos tPos = ((IEntity)player).getTurretPos();
-        if(tPos != null && level.getBlockEntity(tPos) instanceof TurretBlockEntity be)
+        if(tPos != null && level.getBlockEntity(tPos) instanceof TurretBlockEntity be && be.controllingPlayer == player)
             be.removePlayer();
         if(player.distanceToSqr(getWorldPos()) > 9){
             if(player instanceof ServerPlayer sp)
@@ -305,6 +307,8 @@ public class TurretBlockEntity extends KineticBlockEntity {
     }
 
     public void removePlayer() {
+        if (controllingPlayer == null)
+            return;
         BlockPos worldPos = BlockPos.containing(getWorldPos());
         if(level.isClientSide())
             AllSoundEvents.CONTROLLER_CLICK.play(level, controllingPlayer, worldPos);
