@@ -15,7 +15,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -37,7 +36,7 @@ public class DistillationControllerItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         if (!(context.getLevel().getBlockEntity(context.getClickedPos()) instanceof FluidTankBlockEntity ftbe && ftbe.getBlockState().is(AllBlocks.FLUID_TANK)))
             return super.useOn(context);
-        ItemStack itemInHand = context.getPlayer().getItemInHand(InteractionHand.MAIN_HAND);
+        ItemStack itemInHand = context.getItemInHand();
         BlockPos controllerPos = ftbe.getController();
         int width = ftbe.getControllerBE().getWidth();
         int height = ftbe.getControllerBE().getHeight();
