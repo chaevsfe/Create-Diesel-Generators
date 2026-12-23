@@ -2,6 +2,7 @@ package com.jesz.createdieselgenerators.content.distillation;
 
 import com.jesz.createdieselgenerators.CDGBlocks;
 import com.jesz.createdieselgenerators.CDGConfig;
+import com.jesz.createdieselgenerators.CDGFluids;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
@@ -19,9 +20,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.Vec3;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -50,8 +51,7 @@ public class DistillationControllerItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        FluidInventory tank = CDGInv.fluidsAt(context.getLevel(), ftbe.getBlockPos());
-        FluidStack fluidInTank = tank.getStack(0).copy();
+        FluidStack fluidInTank = ftbe.getControllerBE().getFluid(0);
         List<BlockPos> positions = new ArrayList<>();
 
         for (int y = 0; y < height; y++) {
@@ -73,8 +73,24 @@ public class DistillationControllerItem extends Item {
             return InteractionResult.FAIL;
         }
 
+        int bottomCapacity = width * width * DistillationTankBlockEntity.getCapacityMultiplier();
+        if (fluidInTank.getAmount() > bottomCapacity) {
+            if (context.getPlayer() instanceof ServerPlayer sp)
+                sp.connection.send(new ClientboundSetActionBarTextPacket(
+                        Component.translatable("createdieselgenerators.actionbar.distillation_controller.too_full",
+                                        bottomCapacity / CDGFluids.BUCKET_UNITS)
+                                .withStyle(ChatFormatting.RED)));
+            return InteractionResult.FAIL;
+        }
+
         for (BlockPos pos : positions) {
-            context.getLevel().setBlock(pos, CDGBlocks.DISTILLATION_TANK.getDefaultState(), 3);
+            context.getLevel().setBlock(pos, CDGBlocks.DISTILLATION_TANK.getDefaultState(), Block.UPDATE_ALL | Block.UPDATE_MOVE_BY_PISTON);
+            if (!context.getLevel().isClientSide() && context.getLevel().getBlockEntity(pos) instanceof DistillationTankBlockEntity be) {
+                if (pos.getY() == controllerPos.getY())
+                    fluidInTank.decrement(CDGInv.fill(be.tankInventory, fluidInTank, false));
+                be.updateConnectivity();
+                be.updateVerticalMulti();
+            }
             if (context.getLevel().isClientSide()) {
                 for (int i = 0; i < 30; i++) {
                     Vec3 offset = VecHelper.offsetRandomly(VecHelper.getCenterOf(pos), context.getLevel().getRandom(), .3f);
@@ -94,9 +110,6 @@ public class DistillationControllerItem extends Item {
             be.updateConnectivity();
             be.updateVerticalMulti();
             be.updateTemperature();
-            FluidInventory distillerTank = CDGInv.fluidsAt(context.getLevel(), controllerPos);
-            if (distillerTank != null)
-                CDGInv.fill(distillerTank, fluidInTank, false);
         }
 
         return InteractionResult.SUCCESS;
