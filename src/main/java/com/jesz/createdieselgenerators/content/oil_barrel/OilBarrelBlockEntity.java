@@ -25,13 +25,16 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.foundation.fluid.FluidTank;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -52,6 +55,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     protected int width;
     protected int height;
     protected FluidStack movedFluid;
+    protected int movedCapacity;
     protected boolean setDown;
     protected StructureTransform landing;
 
@@ -90,7 +94,6 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     @Override
     public void tick() {
         super.tick();
-        movedFluid = null;
         if (syncCooldown > 0) {
             syncCooldown--;
             if (syncCooldown == 0 && queuedSync)
@@ -107,11 +110,12 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
 
         if (setDown) {
             setDown = false;
-            if (isController() && findPart(part -> part == null || !part.getController().equals(worldPosition)))
-                removeController(true);
-        }
-
-        if (updateConnectivity)
+            if (movedFluid != null)
+                replaceController(movedFluid);
+            else if (isController() && getTotalTankSize() > 1)
+                gatherParts();
+            movedFluid = null;
+        } else if (updateConnectivity)
             updateConnectivity();
 
         if (updateCapability) {
@@ -140,6 +144,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     private void onPositionChanged() {
         removeController(true);
         lastKnownPos = worldPosition;
+        setDown = false;
     }
 
     protected void onFluidStackChanged(FluidStack newFluidStack) {
@@ -268,6 +273,9 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             tankInventory.read(tag.childOrEmpty("TankContent"));
 //            if (CDGInv.getSpace(tankInventory) < 0)
 //                CDGInv.drain(tankInventory, -CDGInv.getSpace(tankInventory), false);
+        } else if (tag.getInt("Size").isPresent()) {
+            width = tag.getIntOr("Size", 1);
+            height = tag.getIntOr("Height", 1);
         }
 
         updateCapability = true;
@@ -407,8 +415,10 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         }
         if (movedFluid != null) {
             OilBarrelBlockEntity controllerBE = getControllerBE();
-            if (controllerBE != null && controllerBE.landing == transform)
+            if (controllerBE != null && controllerBE.landing == transform) {
                 controllerBE.tankInventory.setFluid(movedFluid);
+                movedFluid = null;
+            }
             return;
         }
         if (isController())
@@ -416,6 +426,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
                 if (part == null || part.movedFluid == null)
                     return false;
                 tankInventory.setFluid(part.movedFluid);
+                part.movedFluid = null;
                 return true;
             });
     }
@@ -436,6 +447,89 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             }
         }
         return false;
+    }
+
+    private void replaceController(FluidStack fluid) {
+        BlockPos lost = controller;
+        int reach = getMaxLength(getMainConnectionAxis(), getMaxWidth());
+        List<OilBarrelBlockEntity> parts = landedIn(claimAt(lost, getMaxWidth(), reach), part -> lost.equals(part.controller));
+
+        if (getTotalTankSize() > 1) {
+            lead(parts, width, height, fluid);
+        } else if (fluid.getAmount() > parts.size() * getCapacityMultiplier()) {
+            lead(parts, 1, movedCapacity / getCapacityMultiplier(), fluid);
+        } else {
+            FluidStack left = fluid.copy();
+            for (OilBarrelBlockEntity part : parts) {
+                part.removeController(false);
+                left.decrement(CDGInv.fill(part.tankInventory, left, false));
+            }
+        }
+    }
+
+    private void gatherParts() {
+        BoundingBox claim = claimAt(worldPosition, width, height);
+        if (landedIn(claim, part -> part.getController().equals(worldPosition)).size() > 1)
+            return;
+
+        boolean sideways = landing.rotation == Rotation.CLOCKWISE_90 || landing.rotation == Rotation.COUNTERCLOCKWISE_90;
+        int x = (sideways ? claim.getZSpan() : claim.getXSpan()) - 1;
+        int z = (sideways ? claim.getXSpan() : claim.getZSpan()) - 1;
+        BlockPos end = landing.apply(landing.unapply(worldPosition).offset(x, claim.getYSpan() - 1, z));
+        List<OilBarrelBlockEntity> parts = landedIn(BoundingBox.fromCorners(worldPosition, end), part -> part == this || part.isStray());
+        if (parts.size() == 1)
+            return;
+
+        BoundingBox bounds = BoundingBox.encapsulatingPositions(parts.stream().map(BlockEntity::getBlockPos).toList()).orElseThrow();
+        BlockPos corner = new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ());
+        OilBarrelBlockEntity leader = parts.stream().filter(part -> part.worldPosition.equals(corner)).findFirst().orElse(this);
+        FluidStack fluid = tankInventory.getFluid();
+        int size = width;
+        int length = height;
+        tankInventory.setFluid(FluidStack.EMPTY);
+        applyFluidTankSize(1);
+        width = 1;
+        height = 1;
+        leader.lead(parts, size, length, fluid);
+    }
+
+    private boolean isStray() {
+        OilBarrelBlockEntity owner = getControllerBE();
+        return owner == null || owner.landing == landing && owner.getTotalTankSize() == 1 && owner.tankInventory.isEmpty();
+    }
+
+    private void lead(List<OilBarrelBlockEntity> parts, int width, int height, FluidStack fluid) {
+        controller = null;
+        updateConnectivity = false;
+        this.width = width;
+        this.height = height;
+        tankInventory.setCapacity(getTotalTankSize() * getCapacityMultiplier());
+        tankInventory.setFluid(fluid);
+        refreshCapability();
+        for (OilBarrelBlockEntity part : parts) {
+            if (part == this)
+                continue;
+            part.updateConnectivity = false;
+            part.setController(worldPosition);
+        }
+    }
+
+    private List<OilBarrelBlockEntity> landedIn(BoundingBox box, Predicate<OilBarrelBlockEntity> test) {
+        List<OilBarrelBlockEntity> found = new ArrayList<>();
+        BlockPos.betweenClosedStream(box).forEach(pos -> {
+            OilBarrelBlockEntity part = ConnectivityHandler.partAt(getType(), level, pos);
+            if (part != null && part.landing == landing && part.getMainConnectionAxis() == getMainConnectionAxis() && test.test(part))
+                found.add(part);
+        });
+        return found;
+    }
+
+    private BoundingBox claimAt(BlockPos corner, int width, int height) {
+        return switch (getMainConnectionAxis()) {
+            case X -> BoundingBox.fromCorners(corner, corner.offset(height - 1, width - 1, width - 1));
+            case Y -> BoundingBox.fromCorners(corner, corner.offset(width - 1, height - 1, width - 1));
+            case Z -> BoundingBox.fromCorners(corner, corner.offset(width - 1, width - 1, height - 1));
+        };
     }
 
     @Override
