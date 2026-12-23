@@ -53,6 +53,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     protected int height;
     protected FluidStack movedFluid;
     protected boolean setDown;
+    protected StructureTransform landing;
 
     private static final int SYNC_RATE = 8;
     protected int syncCooldown;
@@ -397,6 +398,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         if (level.isClientSide())
             return;
         setDown = true;
+        landing = transform;
         if (isController() && width == 0) {
             width = 1;
             height = 1;
@@ -405,7 +407,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         }
         if (movedFluid != null) {
             OilBarrelBlockEntity controllerBE = getControllerBE();
-            if (controllerBE != null)
+            if (controllerBE != null && controllerBE.landing == transform)
                 controllerBE.tankInventory.setFluid(movedFluid);
             return;
         }
