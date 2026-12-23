@@ -103,7 +103,7 @@ public class EntityFilterMenu extends AbstractFilterMenu {
             return ItemStack.EMPTY;
         }
         if (index < 36) {
-            ItemStack stackToInsert = playerInventory.getItem(index);
+            ItemStack stackToInsert = slots.get(index).getItem();
             ItemStack copy = stackToInsert.copy();
             copy.setCount(1);
             ghostInventory.setItem(0, copy);
