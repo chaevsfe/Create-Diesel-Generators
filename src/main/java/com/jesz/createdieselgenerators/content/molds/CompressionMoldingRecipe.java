@@ -9,6 +9,7 @@ import com.zurrtum.create.content.processing.basin.BasinInput;
 import com.zurrtum.create.content.processing.basin.BasinRecipe;
 import com.zurrtum.create.content.processing.recipe.HeatCondition;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
+import com.zurrtum.create.content.processing.recipe.SizedIngredient;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -51,6 +52,14 @@ public class CompressionMoldingRecipe extends CDGProcessingRecipe<BasinInput> im
 
     public Identifier mold() {
         return mold;
+    }
+
+    @Override
+    public int getIngredientSize() {
+        int size = 1 + fluidIngredients().size();
+        for (SizedIngredient ingredient : ingredients())
+            size += ingredient.getCount();
+        return size;
     }
 
     @Override
