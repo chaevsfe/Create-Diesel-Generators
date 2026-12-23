@@ -157,26 +157,10 @@ public class BulkFermentingRecipe extends CDGProcessingRecipe<RecipeInput> {
         }
         int capacity = fluids.getCapacity();
         for (FluidStack output : outputs) {
-            int remaining = output.getAmount();
-            for (int tank = 0; tank < tankCount && remaining > 0; tank++) {
-                if (scratch[tank].isEmpty() || !FluidStack.areFluidsAndComponentsEqual(scratch[tank], output))
-                    continue;
-                int space = capacity - scratch[tank].getAmount();
-                if (space <= 0)
-                    continue;
-                int placed = Math.min(space, remaining);
-                scratch[tank].setAmount(scratch[tank].getAmount() + placed);
-                remaining -= placed;
-            }
-            for (int tank = 0; tank < tankCount && remaining > 0; tank++) {
-                if (!scratch[tank].isEmpty())
-                    continue;
-                int placed = Math.min(capacity, remaining);
-                scratch[tank] = output.copyWithAmount(placed);
-                remaining -= placed;
-            }
-            if (remaining > 0)
+            int target = BulkFermenterBlockEntity.BulkFermenterFluidHandler.tankFor(tankCount, tank -> scratch[tank], output);
+            if (target < 0 || scratch[target].getAmount() + output.getAmount() > capacity)
                 return false;
+            scratch[target] = output.copyWithAmount(scratch[target].getAmount() + output.getAmount());
         }
         return true;
     }
