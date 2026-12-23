@@ -191,7 +191,7 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
             }
         }
 
-        if (isOverStressed())
+        if (!enabled() || isOverStressed())
             return;
 
         fuelDebt += length * cachedBurnRate * getFuelThrottle() * upgrade.getBurnRateMultiplier(this);
