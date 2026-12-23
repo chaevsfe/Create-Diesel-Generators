@@ -45,6 +45,15 @@ public class TrackLayersBagItem extends Item {
     }
 
 
+    private static int getRoomFor(ItemStack bag, ItemStack stack) {
+        if (!(stack.getItem() instanceof TrackBlockItem))
+            return 0;
+        ItemStack stackInBag = getTracks(bag);
+        if (!stackInBag.isEmpty() && stack.getItem() != stackInBag.getItem())
+            return 0;
+        return 1024 - stackInBag.getCount();
+    }
+
     int add(ItemStack bag, ItemStack stack) {
         if (!stack.isEmpty() && stack.getItem() instanceof TrackBlockItem) {
             ItemStack stackInBag = getTracks(bag);
@@ -110,12 +119,10 @@ public class TrackLayersBagItem extends Item {
         if (stackInSlot.isEmpty() && slot.mayPlace(getTracks(stack))) {
             player.playSound(SoundEvents.BUNDLE_REMOVE_ONE, 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
             slot.set(removeOne(stack));
-        } else if(!stackInSlot.isEmpty() && slot.mayPickup(player)){
-            int added = add(stack, stackInSlot);
-            if(added > 0) {
+        } else {
+            int room = getRoomFor(stack, stackInSlot);
+            if (room > 0 && add(stack, slot.safeTake(stackInSlot.getCount(), room, player)) > 0)
                 player.playSound(SoundEvents.BUNDLE_INSERT, 0.8F, 0.8F + player.level().getRandom().nextFloat() * 0.4F);
-                stackInSlot.shrink(added);
-            }
         }
         return true;
     }
