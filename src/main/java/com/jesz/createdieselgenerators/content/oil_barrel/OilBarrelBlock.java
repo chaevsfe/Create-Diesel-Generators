@@ -20,6 +20,8 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -75,6 +77,10 @@ public class OilBarrelBlock extends Block implements IBE<OilBarrelBlockEntity>, 
         builder.add(OIL_BARREL_COLOR, AXIS);
     }
 
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return RotatedPillarBlock.rotatePillar(state, rotation);
+    }
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
