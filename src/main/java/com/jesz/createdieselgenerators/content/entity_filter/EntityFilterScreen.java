@@ -132,8 +132,12 @@ public class EntityFilterScreen extends AbstractFilterScreen<EntityFilterMenu> {
         attributeSelector.visible = true;
         attributeSelector.setState(0);
         attributeSelector.calling(i -> {
-            if(options.isEmpty())
+            if (options.isEmpty()) {
+                attributeSelectorLabel.text = Component.empty();
+                add.active = false;
+                addInverted.active = false;
                 return;
+            }
             attributeSelectorLabel.setTextAndTrim(options.get(i), true, 112);
             EntityAttribute selected = attributesOfItem.get(i);
             for (EntityAttribute.EntityAttributeEntry existing : menu.selectedAttributes) {
@@ -199,7 +203,7 @@ public class EntityFilterScreen extends AbstractFilterScreen<EntityFilterMenu> {
         selectedAttributes.clear();
         selectedAttributes.add(CreateDieselGenerators.lang("gui.entity_filter.no_selected_attributes").plainCopy()
                 .withStyle(ChatFormatting.YELLOW));
-        if (!lastItemScanned.isEmpty()) {
+        if (!lastItemScanned.isEmpty() && !attributesOfItem.isEmpty()) {
             add.active = true;
             addInverted.active = true;
         }
