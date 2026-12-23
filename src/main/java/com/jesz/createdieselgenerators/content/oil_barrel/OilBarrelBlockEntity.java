@@ -376,6 +376,11 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     }
 
     @Override
+    public boolean matches(FluidStack stack, FluidStack otherStack) {
+        return FluidStack.areFluidsAndComponentsEqualIgnoreCapacity(stack, otherStack);
+    }
+
+    @Override
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         super.preRemoveSideEffects(pos, state);
         level.removeBlockEntity(pos);
