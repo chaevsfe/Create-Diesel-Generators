@@ -8,6 +8,7 @@ import com.mojang.serialization.MapCodec;
 import com.zurrtum.create.content.processing.recipe.ProcessingOutput;
 import com.zurrtum.create.content.processing.recipe.SizedIngredient;
 import com.zurrtum.create.foundation.fluid.FluidIngredient;
+import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -41,8 +42,7 @@ public class BulkFermentingRecipe extends CDGProcessingRecipe<RecipeInput> {
         Container items = be.itemHandler;
         if (items == null)
             return false;
-        if (!(be.fluidCapability instanceof BulkFermenterBlockEntity.BulkFermenterFluidHandler fluids))
-            return false;
+        FluidInventory fluids = be.fluidCapability;
         if (!getRequiredHeat().testBlazeBurner(be.highestHeatLevel))
             return false;
         if (be.getLevel() == null)
@@ -143,7 +143,7 @@ public class BulkFermentingRecipe extends CDGProcessingRecipe<RecipeInput> {
         return true;
     }
 
-    private static boolean fitsFluids(BulkFermenterBlockEntity.BulkFermenterFluidHandler fluids, int[] drainedFromTank, List<FluidStack> outputs) {
+    private static boolean fitsFluids(FluidInventory fluids, int[] drainedFromTank, List<FluidStack> outputs) {
         if (outputs.isEmpty())
             return true;
         int tankCount = fluids.size();
@@ -153,7 +153,7 @@ public class BulkFermentingRecipe extends CDGProcessingRecipe<RecipeInput> {
             inTank.setAmount(Math.max(0, inTank.getAmount() - drainedFromTank[tank]));
             scratch[tank] = inTank.getAmount() == 0 ? FluidStack.EMPTY : inTank;
         }
-        int capacity = fluids.getCapacity();
+        int capacity = fluids.getMaxAmountPerStack();
         for (FluidStack output : outputs) {
             int target = BulkFermenterBlockEntity.BulkFermenterFluidHandler.tankFor(tankCount, tank -> scratch[tank], output);
             if (target < 0 || scratch[target].getAmount() + output.getAmount() > capacity)

@@ -16,6 +16,7 @@ import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.scrollValue.ServerScrollOptionBehaviour;
 import com.jesz.createdieselgenerators.content.fluids.CDGFluidTank;
+import com.jesz.createdieselgenerators.content.fluids.MultiblockFluidInventory;
 import com.zurrtum.create.catnip.nbt.NBTHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
@@ -210,8 +211,7 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
         fluidCapability = handlerForCapability();
     }
     private FluidInventory handlerForCapability() {
-        return isController() ? (tankInventory)
-                : ((getControllerBE() != null) ? getControllerBE().handlerForCapability() : new FluidTank(0));
+        return new MultiblockFluidInventory<>(this, be -> be.tankInventory);
     }
 
     public void updateConnectivity() {
