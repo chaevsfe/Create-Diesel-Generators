@@ -13,6 +13,7 @@ import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
 import com.zurrtum.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.zurrtum.create.catnip.codecs.CatnipCodecUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
@@ -73,7 +74,7 @@ public class CanisterBlockEntity extends SmartBlockEntity implements IHaveGoggle
 
     public void setCapacityEnchantLevel(int capacityEnchantLevel) {
         this.capacityEnchantLevel = capacityEnchantLevel;
-        ((TankSegmentAccessor) tank.getPrimaryHandler()).createdieselgenerators$setCapacity(tank.baseCapacity + tank.capacityAddition * capacityEnchantLevel);
+        tank.setCapacityEnchantLevel(capacityEnchantLevel);
     }
 
     public void setComponentPatch(DataComponentPatch componentPatch) {
@@ -95,7 +96,7 @@ public class CanisterBlockEntity extends SmartBlockEntity implements IHaveGoggle
         int baseCapacity;
 
         public CapacityEnchantedFluidTankBehaviour(BehaviourType<SmartFluidTankBehaviour> type, SmartBlockEntity be, int tanks, int tankCapacity, boolean enforceVariety, int capacityAddition) {
-            super(type, be, tanks, tankCapacity, enforceVariety);
+            super(type, be, tanks, tankCapacity, enforceVariety, EnchantedFluidHandler::new);
             this.capacityAddition = capacityAddition;
             this.baseCapacity = tankCapacity;
         }
@@ -107,9 +108,39 @@ public class CanisterBlockEntity extends SmartBlockEntity implements IHaveGoggle
         @Override
         public void read(ValueInput compound, boolean clientPacket) {
             super.read(compound, clientPacket);
-            compound.getInt("CapacityEnchantment").ifPresent(level ->
-                    ((TankSegmentAccessor) getPrimaryHandler()).createdieselgenerators$setCapacity(baseCapacity + level * capacityAddition));
+            compound.getInt("CapacityEnchantment").ifPresent(this::setCapacityEnchantLevel);
         }
 
+        void setCapacityEnchantLevel(int level) {
+            int capacity = baseCapacity + level * capacityAddition;
+            TankSegment segment = getPrimaryHandler();
+            ((TankSegmentAccessor) segment).createdieselgenerators$setCapacity(capacity);
+            if (!segment.getFluid().isEmpty())
+                segment.setFluid(segment.getFluid());
+        }
+    }
+
+    private static class EnchantedFluidHandler extends SmartFluidTankBehaviour.InternalFluidHandler {
+        private final SmartFluidTankBehaviour behaviour;
+
+        EnchantedFluidHandler(SmartFluidTankBehaviour behaviour, boolean enforceVariety, int capacity) {
+            super(behaviour, enforceVariety, capacity);
+            this.behaviour = behaviour;
+        }
+
+        @Override
+        public int getMaxAmountPerStack() {
+            return behaviour.getPrimaryHandler().getMaxAmountPerStack();
+        }
+
+        @Override
+        public FluidStack onExtract(FluidStack stack) {
+            return behaviour.getPrimaryHandler().onExtract(stack);
+        }
+
+        @Override
+        public boolean canInsert(int slot, FluidStack stack, Direction side) {
+            return super.canInsert(slot, stack, side) && getStack(slot).getAmount() < getMaxAmountPerStack();
+        }
     }
 }
