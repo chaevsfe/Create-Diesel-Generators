@@ -8,7 +8,9 @@ import com.jesz.createdieselgenerators.CDGConfig;
 import com.jesz.createdieselgenerators.content.distillation.DistillationTankBlockEntity;
 import com.zurrtum.create.AllBlockEntityTypes;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
+import com.zurrtum.create.api.contraption.transformable.TransformableBlockEntity;
 import com.zurrtum.create.client.api.goggles.IHaveGoggleInformation;
+import com.zurrtum.create.content.contraptions.StructureTransform;
 import com.zurrtum.create.foundation.blockEntity.IMultiBlockEntityContainer;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.api.behaviour.BlockEntityBehaviour;
@@ -32,13 +34,14 @@ import com.zurrtum.create.foundation.fluid.FluidTank;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 import static com.jesz.createdieselgenerators.content.oil_barrel.OilBarrelBlock.AXIS;
 import com.jesz.createdieselgenerators.foundation.CDGInv;
 import com.jesz.createdieselgenerators.CDGFluids;
 
 @EnvironmentInterface(value = EnvType.CLIENT, itf = IHaveGoggleInformation.class)
-public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer.Fluid, IHaveGoggleInformation {
+public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBlockEntityContainer.Fluid, IHaveGoggleInformation, TransformableBlockEntity {
 
     protected FluidInventory fluidCapability;
     protected FluidTank tankInventory;
@@ -48,6 +51,8 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     protected boolean updateCapability;
     protected int width;
     protected int height;
+    protected FluidStack movedFluid;
+    protected boolean setDown;
 
     private static final int SYNC_RATE = 8;
     protected int syncCooldown;
@@ -84,6 +89,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     @Override
     public void tick() {
         super.tick();
+        movedFluid = null;
         if (syncCooldown > 0) {
             syncCooldown--;
             if (syncCooldown == 0 && queuedSync)
@@ -96,6 +102,12 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         else if (!lastKnownPos.equals(worldPosition)) {
             onPositionChanged();
             return;
+        }
+
+        if (setDown) {
+            setDown = false;
+            if (isController() && findPart(part -> part == null || !part.getController().equals(worldPosition)))
+                removeController(true);
         }
 
         if (updateConnectivity)
@@ -378,6 +390,50 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     @Override
     public boolean matches(FluidStack stack, FluidStack otherStack) {
         return FluidStack.areFluidsAndComponentsEqualIgnoreCapacity(stack, otherStack);
+    }
+
+    @Override
+    public void transform(BlockEntity blockEntity, StructureTransform transform) {
+        if (level.isClientSide())
+            return;
+        setDown = true;
+        if (isController() && width == 0) {
+            width = 1;
+            height = 1;
+            applyFluidTankSize(1);
+            updateConnectivity = true;
+        }
+        if (movedFluid != null) {
+            OilBarrelBlockEntity controllerBE = getControllerBE();
+            if (controllerBE != null)
+                controllerBE.tankInventory.setFluid(movedFluid);
+            return;
+        }
+        if (isController())
+            findPart(part -> {
+                if (part == null || part.movedFluid == null)
+                    return false;
+                tankInventory.setFluid(part.movedFluid);
+                return true;
+            });
+    }
+
+    private boolean findPart(Predicate<OilBarrelBlockEntity> test) {
+        Direction.Axis axis = getMainConnectionAxis();
+        for (int length = 0; length < height; length++) {
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < width; z++) {
+                    BlockPos pos = switch (axis) {
+                        case X -> worldPosition.offset(length, x, z);
+                        case Y -> worldPosition.offset(x, length, z);
+                        case Z -> worldPosition.offset(x, z, length);
+                    };
+                    if (test.test(ConnectivityHandler.partAt(getType(), level, pos)))
+                        return true;
+                }
+            }
+        }
+        return false;
     }
 
     @Override

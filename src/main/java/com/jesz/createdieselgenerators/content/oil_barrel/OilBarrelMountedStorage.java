@@ -39,7 +39,11 @@ public class OilBarrelMountedStorage extends WrapperMountedFluidStorage<OilBarre
 
     @Override
     public void unmount(Level level, BlockState state, BlockPos pos, @Nullable BlockEntity be) {
-        if (be instanceof OilBarrelBlockEntity tank && tank.isController()) {
+        if (be instanceof OilBarrelBlockEntity tank) {
+            if (!tank.isController()) {
+                tank.movedFluid = this.wrapped.getFluid();
+                return;
+            }
             FluidTank inventory = tank.tankInventory;
             if (inventory != null)
                 inventory.setFluid(this.wrapped.getFluid());
