@@ -73,6 +73,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
     boolean queuedSync;
 
     public int processingTime = -1;
+    public int processingDuration;
     BulkFermentingRecipe currentRecipe;
 
     public boolean packagerMode;
@@ -124,15 +125,19 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
         if(currentRecipe == null)
             return;
         processingTime = (currentRecipe.getProcessingDuration());
+        processingDuration = processingTime;
         sendData();
     }
     @Override
     public void tick() {
         assert level != null;
 
-        if (isController()) {
+        if (level.isClientSide()) {
+            if (processingTime > 0)
+                processingTime = nextProcessingTime();
+        } else if (isController()) {
             if (processingTime >= 0) {
-                if (!level.isClientSide() && processingTime % 20 == 0 && new Random().nextInt() % 4 == 0)
+                if (processingTime % 20 == 0 && new Random().nextInt() % 4 == 0)
                     level.playSound(null, worldPosition.offset(width / 2, height/2, width / 2), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
                         SoundSource.BLOCKS, .15f, .75f);
 
@@ -146,10 +151,12 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
                     List<BulkFermentingRecipe> matching = getMatchingRecipes();
                     if (matching.isEmpty())
                         processingTime = -1;
-                    else
+                    else {
                         currentRecipe = matching.getFirst();
+                        processingDuration = currentRecipe.getProcessingDuration();
+                    }
                 } else {
-                   if (processingTime == 0 && !level.isClientSide()) {
+                   if (processingTime == 0) {
                        for (int i = 0; i < width * width; i++) {
                             if (!currentRecipe.apply(this, true))
                                 break;
@@ -158,7 +165,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
 
                        processingTime = -1;
                    } else {
-                       processingTime = (int) Math.max(0, processingTime - Math.sqrt(width * height));
+                       processingTime = nextProcessingTime();
                    }
                 }
             }
@@ -166,11 +173,8 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
                 if (currentRecipe != null) {
                     currentRecipe = null;
                     refreshRecipe();
-
-                    if (!level.isClientSide()) {
-                        setChanged();
-                        sendData();
-                    }
+                    setChanged();
+                    sendData();
                 }
             }
         }
@@ -198,6 +202,10 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
         }
     }
 
+    private int nextProcessingTime() {
+        return (int) Math.max(0, processingTime - Math.sqrt(width * height));
+    }
+
     protected List<BulkFermentingRecipe> getMatchingRecipes() {
         if (!(level instanceof ServerLevel serverLevel))
             return List.of();
@@ -213,6 +221,8 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
     }
 
     private void refreshRecipe() {
+        if (level.isClientSide())
+            return;
         List<BulkFermentingRecipe> matching = getMatchingRecipes();
         if (currentRecipe == null || !matching.contains(currentRecipe))
             processingTime = -1;
@@ -420,6 +430,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
             tankInventory.read(tag.childOrEmpty("TankContent"));
 
             processingTime = tag.getIntOr("ProcessingTime", 0);
+            processingDuration = tag.getIntOr("RecipeDuration", 0);
         }
 
         inventory.read(tag.childOrEmpty("Inventory"));
@@ -458,6 +469,7 @@ public class BulkFermenterBlockEntity extends SmartBlockEntity implements IMulti
             tag.putInt("Size", width);
             tag.putInt("Height", height);
             tag.putInt("ProcessingTime", processingTime);
+            tag.putInt("RecipeDuration", processingDuration);
             tag.putInt("Heat", highestHeatLevel.ordinal());
         }
         inventory.write(tag.child("Inventory"));
