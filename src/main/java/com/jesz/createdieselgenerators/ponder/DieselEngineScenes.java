@@ -76,7 +76,7 @@ public class DieselEngineScenes {
         Supplier<FluidStack> content = DieselEngineScenes::randomFuel;
 
         scene.world().modifyBlockEntity(util.grid().at(4, 1, 1), FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .setStack(0, content.get()));
+                .insert(content.get()));
 
         scene.world().showSection(pumpShaft, Direction.NORTH);
         scene.world().showSection(cog, Direction.NORTH);
@@ -189,7 +189,7 @@ public class DieselEngineScenes {
         Supplier<FluidStack> content = DieselEngineScenes::randomFuel;
 
         scene.world().modifyBlockEntity(util.grid().at(4, 1, 3), FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .setStack(0, content.get()));
+                .insert(content.get()));
         scene.idle(15);
         scene.overlay().showText(40)
                 .attachKeyFrame()
@@ -242,7 +242,7 @@ public class DieselEngineScenes {
         Supplier<FluidStack> content = DieselEngineScenes::randomFuel;
 
         scene.world().modifyBlockEntity(util.grid().at(4, 1, 3), FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .setStack(0, content.get()));
+                .insert(content.get()));
 
         scene.idle(15);
 
