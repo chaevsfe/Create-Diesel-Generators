@@ -34,10 +34,10 @@ import static com.jesz.createdieselgenerators.content.diesel_engine.modular.Modu
 @Environment(EnvType.CLIENT)
 public final class CDGSounds {
     private static final Map<BlockPos, EngineSoundInstance> ENGINES = new HashMap<>();
-    private static final Map<BlockPos, MachineSoundInstance> LOOPS = new HashMap<>();
-    private static final Map<BlockPos, MachineSoundInstance> CRANK_RUMBLE = new HashMap<>();
-    private static final Map<BlockPos, MachineSoundInstance> CRANK_HISS = new HashMap<>();
-    private static final Map<BlockPos, MachineSoundInstance> HOLES = new HashMap<>();
+    private static final Map<BlockPos, LoopingSoundInstance> LOOPS = new HashMap<>();
+    private static final Map<BlockPos, LoopingSoundInstance> CRANK_RUMBLE = new HashMap<>();
+    private static final Map<BlockPos, LoopingSoundInstance> CRANK_HISS = new HashMap<>();
+    private static final Map<BlockPos, LoopingSoundInstance> HOLES = new HashMap<>();
     private static final Map<String, EngineSoundInstance> CONTRAPTION_ENGINES = new HashMap<>();
 
     private CDGSounds() {
@@ -108,20 +108,11 @@ public final class CDGSounds {
 
     public static void tickDistillation(DistillationTankBlockEntity be, boolean processing) {
         BlockPos key = be.getBlockPos();
-        MachineSoundInstance instance = LOOPS.get(key);
-        if (processing) {
-            if (instance == null || instance.isLost()) {
-                instance = new LoopingSoundInstance(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.5f, 0.45f,
-                        Vec3.atCenterOf(key.offset(be.getWidth() / 2, be.getHeight() / 2, be.getWidth() / 2)));
-                Minecraft.getInstance().getSoundManager().play(instance);
-                LOOPS.put(key, instance);
-            }
-            return;
-        }
-        if (instance != null) {
-            Minecraft.getInstance().getSoundManager().stop(instance);
-            LOOPS.remove(key);
-        }
+        if (processing)
+            startLoop(LOOPS, key, SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.5f, 0.45f,
+                    Vec3.atCenterOf(key.offset(be.getWidth() / 2, be.getHeight() / 2, be.getWidth() / 2)));
+        else
+            stopLoop(LOOPS, key);
     }
 
     public static void tickCrank(PumpjackCrankBlockEntity be) {
@@ -201,24 +192,28 @@ public final class CDGSounds {
         instance.setPitch((float) Math.min(2, Math.max(Math.min(0.14, throttle) * 5 + trainSpeed / 28, 0.1f)));
     }
 
-    private static void startLoop(Map<BlockPos, MachineSoundInstance> map, BlockPos key,
+    private static void startLoop(Map<BlockPos, LoopingSoundInstance> map, BlockPos key,
                                   SoundEvent event, float volume, float pitch, Vec3 pos) {
-        MachineSoundInstance instance = map.get(key);
-        if (instance != null && !instance.isLost())
+        LoopingSoundInstance instance = map.get(key);
+        if (instance != null && !instance.isLost()) {
+            instance.keepAlive();
             return;
+        }
         instance = new LoopingSoundInstance(event, volume, pitch, pos);
         Minecraft.getInstance().getSoundManager().play(instance);
         map.put(key, instance);
     }
 
-    private static void stopLoop(Map<BlockPos, MachineSoundInstance> map, BlockPos key) {
-        MachineSoundInstance instance = map.remove(key);
+    private static void stopLoop(Map<BlockPos, LoopingSoundInstance> map, BlockPos key) {
+        LoopingSoundInstance instance = map.remove(key);
         if (instance != null)
             Minecraft.getInstance().getSoundManager().stop(instance);
     }
 
     @Environment(EnvType.CLIENT)
     public static class LoopingSoundInstance extends MachineSoundInstance {
+        private int keepAlive;
+
         public LoopingSoundInstance(SoundEvent event, float volume, float pitch, Vec3 pos) {
             super(event, SoundSource.BLOCKS, RandomSource.create());
             this.x = pos.x;
@@ -229,10 +224,18 @@ public final class CDGSounds {
             this.looping = true;
             this.delay = 0;
             this.attenuation = Attenuation.LINEAR;
+            keepAlive();
+        }
+
+        public void keepAlive() {
+            keepAlive = 5;
         }
 
         @Override
         public void tick() {
+            keepAlive--;
+            if (keepAlive == 0)
+                stop();
         }
     }
 }
