@@ -182,7 +182,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                             canFill = false;
                             break;
                         }
-                        if (CDGInv.getSpace(be.tankInventory) < (currentRecipe.getFluidResults().get(i).getAmount())) {
+                        if (!hasRoomFor(be, currentRecipe.getFluidResults().get(i))) {
                             canFill = false;
                             tanksFull = true;
                             break;
@@ -272,10 +272,14 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
         for (int i = 0; i < recipe.getFluidResults().size(); i++) {
             if (!(level.getBlockEntity(getBlockPos().above(i + 1)) instanceof DistillationTankBlockEntity be) || !isSameMultiBlock(be))
                 return false;
-            if (CDGInv.getSpace(be.tankInventory) < recipe.getFluidResults().get(i).getAmount())
+            if (!hasRoomFor(be, recipe.getFluidResults().get(i)))
                 return false;
         }
         return true;
+    }
+
+    private static boolean hasRoomFor(DistillationTankBlockEntity layer, FluidStack result) {
+        return CDGInv.fill(layer.tankInventory, result, true) >= result.getAmount();
     }
 
     @Override
