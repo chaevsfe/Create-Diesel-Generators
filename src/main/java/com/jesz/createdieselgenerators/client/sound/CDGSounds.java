@@ -79,7 +79,8 @@ public final class CDGSounds {
     }
 
     public static void tickEngine(HugeDieselEngineBlockEntity be) {
-        tickEngine(be, be.getUpgrade(), Vec3.atCenterOf(be.getBlockPos()), be.enabled(), be.getThrottle(), 0.5f, be.getThrottle());
+        tickEngine(be, be.getUpgrade(), Vec3.atCenterOf(be.getBlockPos()),
+                be.enabled() && be.getThrottle() > 0 && be.getShaft() != null && !be.isOverStressed(), be.getThrottle(), 0.5f, be.getThrottle());
     }
 
     private static <T extends SmartBlockEntity & IEngine> void tickEngine(T be, EngineUpgrades upgrade, Vec3 pos,
