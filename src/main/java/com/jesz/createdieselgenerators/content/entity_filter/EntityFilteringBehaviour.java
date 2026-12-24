@@ -5,6 +5,7 @@ import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllItems;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.content.logistics.filter.FilterItem;
+import com.zurrtum.create.content.schematics.requirement.ItemRequirement;
 import com.zurrtum.create.foundation.blockEntity.SmartBlockEntity;
 import com.zurrtum.create.foundation.blockEntity.behaviour.filtering.ServerFilteringBehaviour;
 import com.zurrtum.create.foundation.item.ItemHelper;
@@ -131,6 +132,13 @@ public class EntityFilteringBehaviour extends ServerFilteringBehaviour {
         if(stack.getItem() instanceof EntityFilterItem || stack.isEmpty())
             return super.setFilter(stack);
         return false;
+    }
+
+    @Override
+    public ItemRequirement getRequiredItems() {
+        if (getFilter().getItem() instanceof EntityFilterItem)
+            return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, getFilter());
+        return ItemRequirement.NONE;
     }
 
     @Override
