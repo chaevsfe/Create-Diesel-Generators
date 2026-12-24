@@ -72,7 +72,7 @@ public class BasinScenes {
         FluidStack content = new FluidStack(CDGFluids.ETHANOL.get()
                 .getSource(), CDGFluids.mb(200));
         scene.world().modifyBlockEntity(util.grid().at(4, 0, 1), FluidTankBlockEntity.class, be -> be.getTankInventory()
-                .setStack(0, content));
+                .insert(content));
         scene.idle(60);
     }
 }
