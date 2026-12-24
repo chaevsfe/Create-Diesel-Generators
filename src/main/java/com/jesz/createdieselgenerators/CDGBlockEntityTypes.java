@@ -39,7 +39,7 @@ public class CDGBlockEntityTypes {
 
 
     public static final BlockEntityEntry<BurnerBlockEntity> BURNER = REGISTRATE.blockEntity("burner", BurnerBlockEntity::new)
-            .visual(() -> ShaftVisual::new)
+            .visual(() -> ShaftVisual::new, true)
             .validBlocks(CDGBlocks.BURNER)
             .renderer(() -> BurnerRenderer::new)
             .register();
@@ -54,19 +54,19 @@ public class CDGBlockEntityTypes {
             .register();
 
     public static final BlockEntityEntry<DieselEngineBlockEntity> DIESEL_ENGINE = REGISTRATE.blockEntity("diesel_engine_tile_entity", DieselEngineBlockEntity::new)
-            .visual(() -> ShaftVisual::new)
+            .visual(() -> ShaftVisual::new, true)
             .validBlocks(CDGBlocks.DIESEL_ENGINE)
             .renderer(() -> DieselEngineRenderer::new)
             .register();
 
     public static final BlockEntityEntry<ModularDieselEngineBlockEntity> MODULAR_DIESEL_ENGINE = REGISTRATE.blockEntity("large_diesel_engine_tile_entity", ModularDieselEngineBlockEntity::new)
-            .visual(() -> ShaftVisual::new)
+            .visual(() -> ShaftVisual::new, true)
             .validBlocks(CDGBlocks.MODULAR_DIESEL_ENGINE)
             .renderer(() -> ModularDieselEngineRenderer::new)
             .register();
 
     public static final BlockEntityEntry<HugeDieselEngineBlockEntity> HUGE_DIESEL_ENGINE = REGISTRATE.blockEntity("huge_diesel_engine_block_entity", HugeDieselEngineBlockEntity::new)
-            .visual(() -> HugeDieselEngineInstance::new)
+            .visual(() -> HugeDieselEngineInstance::new, true)
             .validBlocks(CDGBlocks.HUGE_DIESEL_ENGINE)
             .renderer(() -> HugeDieselEngineRenderer::new)
             .register();

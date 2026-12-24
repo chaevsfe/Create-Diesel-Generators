@@ -8,6 +8,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.content.kinetics.base.ShaftRenderer;
 import com.zurrtum.create.client.content.kinetics.base.SingleKineticRenderState;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.client.flywheel.lib.model.baked.PartialModel;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -42,6 +43,7 @@ public class ModularDieselEngineRenderer extends ShaftRenderer {
     public void extractRenderState(KineticBlockEntity be, SingleKineticRenderState renderState, float partialTicks, Vec3 cameraPos, @Nullable CrumblingOverlay crumblingOverlay) {
         super.extractRenderState(be, renderState, partialTicks, cameraPos, crumblingOverlay);
         ModularDieselEngineRenderState state = (ModularDieselEngineRenderState) renderState;
+        state.shaftVisualized = VisualizationManager.supportsVisualization(be.getLevel());
         ModularDieselEngineBlockEntity engine = (ModularDieselEngineBlockEntity) be;
         BlockState blockState = state.blockState;
         int angle = DieselEngineRenderer.pistonFrame(be);
@@ -62,10 +64,12 @@ public class ModularDieselEngineRenderer extends ShaftRenderer {
             state.upgrade.submit(RenderTypes.cutoutMovingBlock(), matrices, queue);
         if (state.pistons != null)
             state.pistons.submit(matrices, queue);
-        super.submit(renderState, matrices, queue, cameraState);
+        if (!state.shaftVisualized)
+            super.submit(renderState, matrices, queue, cameraState);
     }
 
     public static class ModularDieselEngineRenderState extends SingleKineticRenderState {
+        public boolean shaftVisualized;
         public @Nullable SuperByteBufferRenderState pistons;
         public @Nullable SuperByteBufferRenderState upgrade;
     }
