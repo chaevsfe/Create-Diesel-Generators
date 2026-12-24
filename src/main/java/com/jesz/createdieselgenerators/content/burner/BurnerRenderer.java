@@ -6,6 +6,7 @@ import com.zurrtum.create.client.catnip.render.CachedBuffers;
 import com.zurrtum.create.client.catnip.render.SuperByteBufferRenderState;
 import com.zurrtum.create.client.content.kinetics.base.ShaftRenderer;
 import com.zurrtum.create.client.content.kinetics.base.SingleKineticRenderState;
+import com.zurrtum.create.client.flywheel.api.visualization.VisualizationManager;
 import com.zurrtum.create.content.kinetics.base.HorizontalAxisKineticBlock;
 import com.zurrtum.create.content.kinetics.base.KineticBlockEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -32,6 +33,7 @@ public class BurnerRenderer extends ShaftRenderer {
     public void extractRenderState(KineticBlockEntity be, SingleKineticRenderState renderState, float partialTicks, Vec3 cameraPos, @Nullable CrumblingOverlay crumblingOverlay) {
         super.extractRenderState(be, renderState, partialTicks, cameraPos, crumblingOverlay);
         BurnerRenderState state = (BurnerRenderState) renderState;
+        state.shaftVisualized = VisualizationManager.supportsVisualization(be.getLevel());
         BurnerBlockEntity burner = (BurnerBlockEntity) be;
         BlockState blockState = state.blockState;
         float rotation = Mth.lerp(Mth.lerp(partialTicks, burner.prevValveState, burner.valveState), -45, 45);
@@ -58,10 +60,12 @@ public class BurnerRenderer extends ShaftRenderer {
             state.leftDial.submit(matrices, queue);
         if (state.rightDial != null)
             state.rightDial.submit(matrices, queue);
-        super.submit(renderState, matrices, queue, cameraState);
+        if (!state.shaftVisualized)
+            super.submit(renderState, matrices, queue, cameraState);
     }
 
     public static class BurnerRenderState extends SingleKineticRenderState {
+        public boolean shaftVisualized;
         public @Nullable SuperByteBufferRenderState leftDial;
         public @Nullable SuperByteBufferRenderState rightDial;
     }
