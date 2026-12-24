@@ -7,6 +7,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -23,10 +25,7 @@ public class PumpjackHoleBlock extends Block implements IBE<PumpjackHoleBlockEnt
 
     @Override
     public FluidInventory getFluidInventory(LevelAccessor world, BlockPos pos, BlockState state, PumpjackHoleBlockEntity blockEntity, Direction side) {
-        if (side == null || (side.getAxis().isHorizontal() && state.getValue(
-                side == Direction.NORTH ? NORTH :
-                side == Direction.EAST ? EAST :
-                side == Direction.WEST ? WEST : SOUTH)))
+        if (side == null || (side.getAxis().isHorizontal() && state.getValue(sideProperty(side))))
             return blockEntity.tank.getCapability();
         return null;
     }
@@ -43,16 +42,34 @@ public class PumpjackHoleBlock extends Block implements IBE<PumpjackHoleBlockEnt
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
         if(context.getClickedFace().getAxis().isHorizontal()){
             Direction side = context.getClickedFace();
-            context.getLevel().setBlock(context.getClickedPos(), state.cycle(
-                    side == Direction.NORTH ? NORTH :
-                    side == Direction.EAST ? EAST :
-                    side == Direction.WEST ? WEST : SOUTH
-            ), 3);
+            context.getLevel().setBlock(context.getClickedPos(), state.cycle(sideProperty(side)), 3);
             IWrenchable.playRotateSound(context.getLevel(), context.getClickedPos());
 
             return InteractionResult.SUCCESS;
         }
         return IWrenchable.super.onWrenched(state, context);
+    }
+
+    private static BooleanProperty sideProperty(Direction side) {
+        return side == Direction.NORTH ? NORTH :
+                side == Direction.EAST ? EAST :
+                side == Direction.WEST ? WEST : SOUTH;
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        BlockState rotated = state;
+        for (Direction side : Direction.Plane.HORIZONTAL)
+            rotated = rotated.setValue(sideProperty(rotation.rotate(side)), state.getValue(sideProperty(side)));
+        return rotated;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        BlockState mirrored = state;
+        for (Direction side : Direction.Plane.HORIZONTAL)
+            mirrored = mirrored.setValue(sideProperty(mirror.mirror(side)), state.getValue(sideProperty(side)));
+        return mirrored;
     }
 
     @Override
