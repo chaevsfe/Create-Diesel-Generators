@@ -37,6 +37,7 @@ public class PumpjackBearingBlockEntity extends MechanicalBearingBlockEntity {
     }
     public float crankAngle;
     private float prevAngle;
+    private boolean clientInitialized;
     @Override
     public float getInterpolatedAngle(float partialTicks) {
         if (isVirtual())
@@ -72,6 +73,8 @@ public class PumpjackBearingBlockEntity extends MechanicalBearingBlockEntity {
         try {
             contraption.searchMovedStructure(level, getBlockPos().relative(getBlockState().getValue(FACING)), null);
         } catch (AssemblyException e) {
+            lastException = e;
+            sendData();
             return;
         }
         contraption.getBlocks().forEach((pos, info) -> {
@@ -112,8 +115,13 @@ public class PumpjackBearingBlockEntity extends MechanicalBearingBlockEntity {
     @Override
     public void tick() {
         prevAngle = angle;
-        if (level.isClientSide())
+        if (level.isClientSide()) {
+            if (!clientInitialized) {
+                clientInitialized = true;
+                initialize();
+            }
             clientAngleDiff /= 2;
+        }
 
         if (!level.isClientSide() && assembleNextTick) {
             assembleNextTick = false;
