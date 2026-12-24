@@ -77,6 +77,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
     protected int width;
     protected int height;
     boolean tanksFull = false;
+    boolean stalled = false;
 
     private static final int SYNC_RATE = 8;
     protected int syncCooldown;
@@ -157,8 +158,16 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
         if (level != null && level.isClientSide())
             com.jesz.createdieselgenerators.client.sound.CDGSounds.tickDistillation(this, isController() && isBottom() && processingTime > -1);
         boolean prevTanksFull = tanksFull;
-        tanksFull = false;
-        if (isController() && isBottom()) {
+        boolean prevStalled = stalled;
+        int prevProcessingTime = processingTime;
+        if (level.isClientSide()) {
+            if (processingTime > 0 && !stalled)
+                processingTime--;
+        } else {
+            tanksFull = false;
+            stalled = false;
+        }
+        if (!level.isClientSide() && isController() && isBottom()) {
             if (processingTime >= 0 && currentRecipe == null) {
                 List<Recipe<?>> r = getMatchingRecipes();
                 if (!r.isEmpty())
@@ -183,6 +192,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                         break;
                     }
                 }
+                stalled = !canFill;
                 if (canFill)
                     processingTime--;
 
@@ -192,17 +202,15 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                 }
             }
             if (processingTime == 0 && currentRecipe != null) {
-                if (!level.isClientSide()) {
-                    level.playSound(null,
-                            getBlockPos().offset(width / 2, height / 2, width / 2),
-                            SoundEvents.BREWING_STAND_BREW,
-                            SoundSource.BLOCKS, 0.05f, 0.5f);
+                level.playSound(null,
+                        getBlockPos().offset(width / 2, height / 2, width / 2),
+                        SoundEvents.BREWING_STAND_BREW,
+                        SoundSource.BLOCKS, 0.05f, 0.5f);
 
-                    level.playSound(null,
-                            getBlockPos().offset(width / 2, height / 2, width / 2),
-                            SoundEvents.FIRE_EXTINGUISH,
-                            SoundSource.BLOCKS, 0.05f, 0.5f);
-                }
+                level.playSound(null,
+                        getBlockPos().offset(width / 2, height / 2, width / 2),
+                        SoundEvents.FIRE_EXTINGUISH,
+                        SoundSource.BLOCKS, 0.05f, 0.5f);
 
                 if (currentRecipe.getRequiredHeat().testBlazeBurner(highestHeatLevel)) {
                     for (int j = 0; j < numberOfHighestHeat && hasRoomForResults(currentRecipe); j++)
@@ -218,8 +226,6 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
                                         break;
                                     CDGInv.fill(be.tankInventory, currentRecipe.getFluidResults().get(i), false);
                                 }
-                        } else {
-                            tanksFull = true;
                         }
                     }
                 }
@@ -235,7 +241,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
 
         super.tick();
 
-        if (tanksFull != prevTanksFull)
+        if (tanksFull != prevTanksFull || stalled != prevStalled || processingTime < 0 && prevProcessingTime >= 0)
             sendData();
 
         if (syncCooldown > 0) {
@@ -522,6 +528,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
         int prevHeight = height;
         int prevLum = luminosity;
         tanksFull = tag.getBooleanOr("TanksFull", false);
+        stalled = tag.getBooleanOr("Stalled", false);
 
         updateConnectivity = tag.getBooleanOr("Uninitialized", false);
         luminosity = tag.getIntOr("Luminosity", 0);
@@ -592,6 +599,8 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
         super.write(tag, clientPacket);
         if (tanksFull)
             tag.putBoolean("TanksFull", true);
+        if (stalled)
+            tag.putBoolean("Stalled", true);
         if (updateConnectivity)
             tag.putBoolean("Uninitialized", true);
         if (lastKnownPos != null)
@@ -814,7 +823,7 @@ public class DistillationTankBlockEntity extends SmartBlockEntity implements IMu
             return bottomBe.addToTooltip(tooltip, isPlayerSneaking);
         }
 
-        if (currentRecipe == null || !tanksFull)
+        if (!tanksFull)
             return false;
 
         Lang.builder(CreateDieselGenerators.ID)
