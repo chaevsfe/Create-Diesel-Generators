@@ -172,6 +172,10 @@ public class HugeDieselEngineBlockEntity extends SmartBlockEntity implements IHa
         return shaft;
     }
 
+    public boolean isOverStressed() {
+        return overStressed;
+    }
+
     public PoweredEngineShaftBlockEntity getCachedShaft() {
         PoweredEngineShaftBlockEntity shaft = target.get();
         return shaft == null || shaft.isRemoved() ? null : shaft;
