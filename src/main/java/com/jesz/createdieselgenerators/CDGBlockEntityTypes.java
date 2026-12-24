@@ -19,12 +19,12 @@ import com.jesz.createdieselgenerators.content.burner.BurnerRenderer;
 import com.jesz.createdieselgenerators.content.canister.CanisterRenderer;
 import com.jesz.createdieselgenerators.content.diesel_engine.huge.HugeDieselEngineInstance;
 import com.jesz.createdieselgenerators.content.diesel_engine.huge.HugeDieselEngineRenderer;
+import com.jesz.createdieselgenerators.content.diesel_engine.huge.PoweredEngineShaftRenderer;
 import com.jesz.createdieselgenerators.content.diesel_engine.modular.ModularDieselEngineRenderer;
 import com.jesz.createdieselgenerators.content.diesel_engine.normal.DieselEngineRenderer;
 import com.jesz.createdieselgenerators.content.distillation.DistillationTankRenderer;
 import com.jesz.createdieselgenerators.content.turret.ChemicalTurretRenderer;
 import com.zurrtum.create.client.AllPartialModels;
-import com.zurrtum.create.client.content.kinetics.base.KineticBlockEntityRenderer;
 import com.zurrtum.create.client.content.kinetics.base.ShaftRenderer;
 import com.zurrtum.create.client.content.kinetics.base.ShaftVisual;
 import com.zurrtum.create.content.fluids.pipes.FluidPipeBlockEntity;
@@ -74,7 +74,7 @@ public class CDGBlockEntityTypes {
     public static final BlockEntityEntry<PoweredEngineShaftBlockEntity> POWERED_ENGINE_SHAFT = REGISTRATE.blockEntity("powered_engine_shaft_block_entity", PoweredEngineShaftBlockEntity::new)
             .visual(() -> CDGVisuals.singleAxisRotating(AllPartialModels.POWERED_SHAFT), false)
             .validBlocks(CDGBlocks.POWERED_ENGINE_SHAFT)
-            .renderer(() -> KineticBlockEntityRenderer::new)
+            .renderer(() -> PoweredEngineShaftRenderer::new)
             .register();
 
     public static final BlockEntityEntry<BasinLidBlockEntity> BASIN_LID = REGISTRATE.blockEntity("basin_lid_tile_entity", BasinLidBlockEntity::new)
