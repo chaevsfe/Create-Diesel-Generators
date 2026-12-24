@@ -18,7 +18,6 @@ import net.minecraft.util.Mth;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundSource;
@@ -35,10 +34,10 @@ import static com.jesz.createdieselgenerators.content.diesel_engine.modular.Modu
 @Environment(EnvType.CLIENT)
 public final class CDGSounds {
     private static final Map<BlockPos, EngineSoundInstance> ENGINES = new HashMap<>();
-    private static final Map<BlockPos, AbstractTickableSoundInstance> LOOPS = new HashMap<>();
-    private static final Map<BlockPos, AbstractTickableSoundInstance> CRANK_RUMBLE = new HashMap<>();
-    private static final Map<BlockPos, AbstractTickableSoundInstance> CRANK_HISS = new HashMap<>();
-    private static final Map<BlockPos, AbstractTickableSoundInstance> HOLES = new HashMap<>();
+    private static final Map<BlockPos, MachineSoundInstance> LOOPS = new HashMap<>();
+    private static final Map<BlockPos, MachineSoundInstance> CRANK_RUMBLE = new HashMap<>();
+    private static final Map<BlockPos, MachineSoundInstance> CRANK_HISS = new HashMap<>();
+    private static final Map<BlockPos, MachineSoundInstance> HOLES = new HashMap<>();
     private static final Map<String, EngineSoundInstance> CONTRAPTION_ENGINES = new HashMap<>();
 
     private CDGSounds() {
@@ -53,9 +52,9 @@ public final class CDGSounds {
         clear(CONTRAPTION_ENGINES);
     }
 
-    private static void clear(Map<?, ? extends AbstractTickableSoundInstance> map) {
+    private static void clear(Map<?, ? extends MachineSoundInstance> map) {
         Minecraft mc = Minecraft.getInstance();
-        for (AbstractTickableSoundInstance instance : map.values())
+        for (MachineSoundInstance instance : map.values())
             if (instance != null)
                 mc.getSoundManager().stop(instance);
         map.clear();
@@ -94,7 +93,7 @@ public final class CDGSounds {
             }
             return;
         }
-        if (instance == null || instance.isStopped() || instance.getX() != pos.x || instance.getZ() != pos.z) {
+        if (instance == null || instance.isLost() || instance.getX() != pos.x || instance.getZ() != pos.z) {
             instance = createEngineSound(pos);
             Minecraft.getInstance().getSoundManager().play(instance);
             ENGINES.put(key, instance);
@@ -109,9 +108,9 @@ public final class CDGSounds {
 
     public static void tickDistillation(DistillationTankBlockEntity be, boolean processing) {
         BlockPos key = be.getBlockPos();
-        AbstractTickableSoundInstance instance = LOOPS.get(key);
+        MachineSoundInstance instance = LOOPS.get(key);
         if (processing) {
-            if (instance == null || instance.isStopped()) {
+            if (instance == null || instance.isLost()) {
                 instance = new LoopingSoundInstance(SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT, 0.5f, 0.45f,
                         Vec3.atCenterOf(key.offset(be.getWidth() / 2, be.getHeight() / 2, be.getWidth() / 2)));
                 Minecraft.getInstance().getSoundManager().play(instance);
@@ -189,7 +188,7 @@ public final class CDGSounds {
             }
             return;
         }
-        if (instance == null || instance.isStopped()) {
+        if (instance == null || instance.isLost()) {
             instance = new EngineSoundInstance(CDGSoundEvents.ENGINE_NORMAL.get(), SoundSource.NEUTRAL, context.position, 0.6f);
             instance.setVolume(1f);
             Minecraft.getInstance().getSoundManager().play(instance);
@@ -202,24 +201,24 @@ public final class CDGSounds {
         instance.setPitch((float) Math.min(2, Math.max(Math.min(0.14, throttle) * 5 + trainSpeed / 28, 0.1f)));
     }
 
-    private static void startLoop(Map<BlockPos, AbstractTickableSoundInstance> map, BlockPos key,
+    private static void startLoop(Map<BlockPos, MachineSoundInstance> map, BlockPos key,
                                   SoundEvent event, float volume, float pitch, Vec3 pos) {
-        AbstractTickableSoundInstance instance = map.get(key);
-        if (instance != null && !instance.isStopped())
+        MachineSoundInstance instance = map.get(key);
+        if (instance != null && !instance.isLost())
             return;
         instance = new LoopingSoundInstance(event, volume, pitch, pos);
         Minecraft.getInstance().getSoundManager().play(instance);
         map.put(key, instance);
     }
 
-    private static void stopLoop(Map<BlockPos, AbstractTickableSoundInstance> map, BlockPos key) {
-        AbstractTickableSoundInstance instance = map.remove(key);
+    private static void stopLoop(Map<BlockPos, MachineSoundInstance> map, BlockPos key) {
+        MachineSoundInstance instance = map.remove(key);
         if (instance != null)
             Minecraft.getInstance().getSoundManager().stop(instance);
     }
 
     @Environment(EnvType.CLIENT)
-    public static class LoopingSoundInstance extends AbstractTickableSoundInstance {
+    public static class LoopingSoundInstance extends MachineSoundInstance {
         public LoopingSoundInstance(SoundEvent event, float volume, float pitch, Vec3 pos) {
             super(event, SoundSource.BLOCKS, RandomSource.create());
             this.x = pos.x;
