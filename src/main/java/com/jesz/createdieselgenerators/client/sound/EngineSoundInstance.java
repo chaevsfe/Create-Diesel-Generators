@@ -2,7 +2,6 @@ package com.jesz.createdieselgenerators.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -10,7 +9,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 @Environment(EnvType.CLIENT)
-public class EngineSoundInstance extends AbstractTickableSoundInstance {
+public class EngineSoundInstance extends MachineSoundInstance {
     private boolean active;
     private int keepAlive;
     private float volumeTarget = 0.5f;
