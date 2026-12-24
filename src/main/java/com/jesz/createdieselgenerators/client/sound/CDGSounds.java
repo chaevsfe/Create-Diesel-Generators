@@ -75,7 +75,8 @@ public final class CDGSounds {
             pos = pos.add((double) be.length / 2 - 0.5, 0, 0);
         else
             pos = pos.add(0, 0, (double) be.length / 2 - 0.5);
-        tickEngine(be, be.getUpgrade(), pos, be.enabled() && be.getThrottle() > 0 && !be.isOverStressed(), be.getThrottle(), 1f, 1f);
+        tickEngine(be, be.getUpgrade(), pos,
+                be.isController() && be.enabled() && be.getThrottle() > 0 && !be.isOverStressed(), be.getThrottle(), 1f, 1f);
     }
 
     public static void tickEngine(HugeDieselEngineBlockEntity be) {
