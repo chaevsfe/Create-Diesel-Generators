@@ -2,11 +2,14 @@ package com.jesz.createdieselgenerators.client;
 
 import com.jesz.createdieselgenerators.CreateDieselGenerators;
 import com.jesz.createdieselgenerators.foundation.CDGAnimationTicks;
+import com.zurrtum.create.client.AllDisplaySourceRenders;
+import com.zurrtum.create.client.content.redstone.displayLink.source.SingleLineDisplaySourceRender;
 import com.zurrtum.create.client.catnip.animation.AnimationTickHolder;
 import com.zurrtum.create.client.catnip.lang.FontHelper;
 import com.zurrtum.create.client.foundation.item.ItemDescription;
 import com.zurrtum.create.client.foundation.item.KineticStats;
 import com.zurrtum.create.client.foundation.item.TooltipModifier;
+import com.jesz.createdieselgenerators.CDGDisplaySources;
 import com.jesz.createdieselgenerators.CDGPartialModels;
 import com.jesz.createdieselgenerators.CDGSpriteShifts;
 import com.jesz.createdieselgenerators.client.model.CDGItemModels;
@@ -46,6 +49,7 @@ public final class CDGClient {
         CDGModels.register();
         CDGValueBoxes.register();
         CDGTooltipBehaviours.register();
+        AllDisplaySourceRenders.register(CDGDisplaySources.PUMPJACK_OIL_AMOUNT.get(), SingleLineDisplaySourceRender::new);
         CDGEntityRenders.register();
         CDGFluidModels.register();
         CDGScreens.register();
