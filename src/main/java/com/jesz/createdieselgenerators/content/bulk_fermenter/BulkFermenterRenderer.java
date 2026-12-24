@@ -44,8 +44,8 @@ public class BulkFermenterRenderer implements BlockEntityRenderer<BulkFermenterB
 
         float dialPivotY = 6f / 16;
         float dialPivotZ = 8f / 16;
-        float progress = be.currentRecipe == null ? 0 : (float) Mth.clamp(
-                Mth.lerp(partialTicks, be.processingTime + Math.sqrt(be.width * be.height), be.processingTime) / be.currentRecipe.getProcessingDuration(), 0, 1);
+        float progress = be.processingDuration <= 0 || be.processingTime <= 0 ? 0 : (float) Mth.clamp(
+                Mth.lerp(partialTicks, be.processingTime + Math.sqrt(be.width * be.height), be.processingTime) / be.processingDuration, 0, 1);
 
         for (Direction d : Iterate.horizontalDirections) {
             state.gauges.add(CachedBuffers.partial(CDGPartialModels.BULK_FERMENTER_GAUGE, blockState)
