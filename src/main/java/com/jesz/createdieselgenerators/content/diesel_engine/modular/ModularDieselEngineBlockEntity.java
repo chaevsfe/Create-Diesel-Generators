@@ -270,6 +270,8 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
         if (controller.equals(this.controller))
             return;
         this.controller = controller;
+        if (!isController() && level.getBlockEntity(controller) instanceof ModularDieselEngineBlockEntity be)
+            CDGInv.drain(tankInventory, CDGInv.fill(be.tankInventory, tankInventory.getFluid(), false), false);
         refreshCapability();
         setChanged();
         sendData();
