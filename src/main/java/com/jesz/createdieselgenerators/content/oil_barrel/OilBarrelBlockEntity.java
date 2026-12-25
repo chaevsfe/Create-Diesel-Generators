@@ -90,7 +90,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             return;
         if (!isController())
             return;
-        ConnectivityHandler.formMulti(this);
+        OilBarrelConnectivity.form(this);
     }
 
     @Override
@@ -211,14 +211,8 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         OilBarrelBlockEntity controllerBE = getControllerBE();
         if (controllerBE == null)
             return;
-        List<OilBarrelBlockEntity> parts = new ArrayList<>();
-        controllerBE.findPart(part -> {
-            if (part != null && part.getController().equals(controllerBE.worldPosition))
-                parts.add(part);
-            return false;
-        });
         FluidStack fluid = controllerBE.getFluid(0);
-        ConnectivityHandler.splitMulti(controllerBE);
+        List<OilBarrelBlockEntity> parts = controllerBE.takeApart();
 
         int left = fluid.getAmount();
         int unit = left < parts.size() * CDGFluids.MB ? 1 : CDGFluids.MB;
@@ -227,6 +221,22 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             parts.get(i).tankInventory.setFluid(fluid.copyWithAmount(share));
             left -= share;
         }
+    }
+
+    List<OilBarrelBlockEntity> takeApart() {
+        List<OilBarrelBlockEntity> parts = new ArrayList<>();
+        findPart(part -> {
+            if (part != null && part.getController().equals(worldPosition))
+                parts.add(part);
+            return false;
+        });
+        tankInventory.setFluid(FluidStack.EMPTY);
+        tankInventory.setCapacity(getCapacityMultiplier());
+        for (OilBarrelBlockEntity part : parts) {
+            part.tankInventory.setCapacity(getCapacityMultiplier());
+            part.removeController(true);
+        }
+        return parts;
     }
 
     @Override
@@ -246,8 +256,6 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         if (controller.equals(this.controller))
             return;
         this.controller = controller;
-        if (!isController() && level.getBlockEntity(controller) instanceof OilBarrelBlockEntity be)
-            CDGInv.drain(tankInventory, CDGInv.fill(be.tankInventory, tankInventory.getFluid(), false), false);
 
         refreshCapability();
         setChanged();
@@ -461,11 +469,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         for (int length = 0; length < height; length++) {
             for (int x = 0; x < width; x++) {
                 for (int z = 0; z < width; z++) {
-                    BlockPos pos = switch (axis) {
-                        case X -> worldPosition.offset(length, x, z);
-                        case Y -> worldPosition.offset(x, length, z);
-                        case Z -> worldPosition.offset(x, z, length);
-                    };
+                    BlockPos pos = OilBarrelConnectivity.cell(worldPosition, axis, length, x, z);
                     if (test.test(ConnectivityHandler.partAt(getType(), level, pos)))
                         return true;
                 }
