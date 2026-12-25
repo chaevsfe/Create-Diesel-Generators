@@ -241,7 +241,7 @@ public class ChemicalSprayerProjectileEntity extends AbstractHurtingProjectile {
             level().playSound(null, facePos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5f, 2);
         }
 
-        if (fire && level().getBlockState(facePos).canBeReplaced() && level().getFluidState(facePos).isEmpty()) {
+        if (fire && level() instanceof ServerLevel server && mayInteract(server, facePos) && level().getBlockState(facePos).canBeReplaced() && level().getFluidState(facePos).isEmpty()) {
             if (BaseFireBlock.canBePlacedAt(level(), facePos, hit.getDirection()))
                 level().setBlockAndUpdate(facePos, BaseFireBlock.getState(level(), facePos));
         }
