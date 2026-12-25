@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -113,12 +115,20 @@ public class OilChunksSavedData extends SavedData {
     }
 
     public static int getBaseOilAmount(ServerLevel level, ChunkPos chunk) {
-        long seed = level.getSeed();
-        List<Holder<Biome>> biomes = getBiomesInChunk(level, chunk);
-
         double scale = CDGConfig.server().OIL_CHUNK_SCALE.get();
-        PerlinNoise noise = noiseFor(seed);
+        PerlinNoise noise = noiseFor(level.getSeed());
         float amount = (float) (noise.getValue(chunk.x() * scale, 0, chunk.z() * scale) + 1) / 1.6f;
+
+        int normalAmount = CDGConfig.server().DISABLE_NORMAL_OIL_CHUNKS.get() ? 0
+                : applyThresholds(amount, (int) (7_000_000 * CDGConfig.server().OIL_MULTIPLIER.get()));
+        int highAmount = CDGConfig.server().DISABLE_HIGH_OIL_CHUNKS.get() ? 0
+                : applyThresholds(amount, (int) (7_000_000 * CDGConfig.server().HIGH_OIL_MULTIPLIER.get()));
+        if (normalAmount == 0 && highAmount == 0)
+            return 0;
+
+        Collection<Holder<Biome>> biomes = getBiomeCellsAround(level, chunk);
+        if (isMixed(biomes, CDGTags.OIL_BIOMES) || isMixed(biomes, CDGTags.DENY_OIL_BIOMES))
+            biomes = getBiomesInChunk(level, chunk);
 
         boolean isHighInOil = false;
         boolean isDenied = false;
@@ -129,18 +139,13 @@ public class OilChunksSavedData extends SavedData {
                 isDenied = true;
         }
 
-        if ((isHighInOil && CDGConfig.server().DISABLE_HIGH_OIL_CHUNKS.get()) ||
-                (!isHighInOil && CDGConfig.server().DISABLE_NORMAL_OIL_CHUNKS.get()))
-            return 0;
-
         if (isDenied)
             return 0;
+        return isHighInOil ? highAmount : normalAmount;
+    }
 
-        int max = (int) (7_000_000 * CDGConfig.server().OIL_MULTIPLIER.get());
-        if (isHighInOil)
-            max = (int) (7_000_000 * CDGConfig.server().HIGH_OIL_MULTIPLIER.get());
-
-        amount = (float) Math.pow(amount, 2);
+    private static int applyThresholds(float noise, int max) {
+        float amount = (float) Math.pow(noise, 2);
         amount *= max;
 
         if (amount < CDGConfig.server().OIL_CHUNK_THRESHOLD.get())
@@ -149,6 +154,20 @@ public class OilChunksSavedData extends SavedData {
         if (amount > CDGConfig.server().OIL_CHUNK_INFINITE_THRESHOLD.get())
             return Integer.MAX_VALUE;
         return (int) amount;
+    }
+
+    private static boolean isMixed(Collection<Holder<Biome>> biomes, TagKey<Biome> tag) {
+        long tagged = biomes.stream().filter(biome -> biome.is(tag)).count();
+        return tagged != 0 && tagged != biomes.size();
+    }
+
+    private static Set<Holder<Biome>> getBiomeCellsAround(ServerLevel level, ChunkPos chunkPos) {
+        Set<Holder<Biome>> set = new LinkedHashSet<>();
+        for (int x = chunkPos.getMinBlockX() - 2 >> 2; x <= (chunkPos.getMaxBlockX() - 2 >> 2) + 1; x++)
+            for (int y = 60 - 2 >> 2; y <= (109 - 2 >> 2) + 1; y++)
+                for (int z = chunkPos.getMinBlockZ() - 2 >> 2; z <= (chunkPos.getMaxBlockZ() - 2 >> 2) + 1; z++)
+                    set.add(level.getNoiseBiome(x, y, z));
+        return set;
     }
 
     public static List<Holder<Biome>> getBiomesInChunk(ServerLevel level, ChunkPos chunkPos) {
