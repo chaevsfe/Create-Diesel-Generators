@@ -33,6 +33,8 @@ import static com.jesz.createdieselgenerators.content.diesel_engine.modular.Modu
 
 @Environment(EnvType.CLIENT)
 public final class CDGSounds {
+    private static final double START_DISTANCE = 24;
+    private static final double STOP_DISTANCE = 32;
     private static final Map<BlockPos, EngineSoundInstance> ENGINES = new HashMap<>();
     private static final Map<BlockPos, LoopingSoundInstance> LOOPS = new HashMap<>();
     private static final Map<BlockPos, LoopingSoundInstance> CRANK_RUMBLE = new HashMap<>();
@@ -88,7 +90,7 @@ public final class CDGSounds {
                                                                          boolean running, float throttle, float pitchScale, float volumeScale) {
         BlockPos key = be.getBlockPos();
         EngineSoundInstance instance = ENGINES.get(key);
-        if (!running) {
+        if (!running || !isInEarshot(pos, instance != null)) {
             if (instance != null) {
                 instance.fadeOut();
                 ENGINES.remove(key);
@@ -174,7 +176,7 @@ public final class CDGSounds {
         context.data.putFloat("Throttle", throttle);
 
         EngineSoundInstance instance = CONTRAPTION_ENGINES.get(key);
-        if (context.disabled) {
+        if (context.disabled || !isInEarshot(context.position, instance != null)) {
             if (instance != null) {
                 instance.fadeOut();
                 CONTRAPTION_ENGINES.remove(key);
@@ -194,9 +196,18 @@ public final class CDGSounds {
         instance.setPitch((float) Math.min(2, Math.max(Math.min(0.14, throttle) * 5 + trainSpeed / 28, 0.1f)));
     }
 
+    private static boolean isInEarshot(Vec3 pos, boolean playing) {
+        return Minecraft.getInstance().getSoundManager().getListenerTransform().position()
+                .closerThan(pos, playing ? STOP_DISTANCE : START_DISTANCE);
+    }
+
     private static void startLoop(Map<BlockPos, LoopingSoundInstance> map, BlockPos key,
                                   SoundEvent event, float volume, float pitch, Vec3 pos) {
         LoopingSoundInstance instance = map.get(key);
+        if (!isInEarshot(pos, instance != null)) {
+            stopLoop(map, key);
+            return;
+        }
         if (instance != null && !instance.isLost()) {
             instance.keepAlive();
             return;
