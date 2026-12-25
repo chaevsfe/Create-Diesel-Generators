@@ -4,6 +4,7 @@ import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGItems;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllSoundEvents;
+import com.zurrtum.create.api.connectivity.ConnectivityHandler;
 import com.zurrtum.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.content.fluids.tank.FluidTankBlock;
@@ -76,12 +77,11 @@ public class DistillationTankBlock extends Block implements IBE<DistillationTank
         if (context.getLevel().getBlockEntity(context.getClickedPos()) instanceof DistillationTankBlockEntity dtbe){
             int width = dtbe.getControllerBE().getWidth();
             BlockPos pos = dtbe.getController();
-            FluidInventory tank = CDGInv.fluidsAt(context.getLevel(), dtbe.getBlockPos());
-            FluidStack stackInTank = tank == null ? FluidStack.EMPTY : tank.getStack(0);
+            FluidStack stackInTank = dtbe.getControllerBE().getFluid(0);
 
             for (int x = 0; x < width; x++) {
                 for (int z = 0; z < width; z++) {
-                    context.getLevel().setBlockAndUpdate(pos.offset(x, 0, z), AllBlocks.FLUID_TANK.defaultBlockState());
+                    context.getLevel().setBlock(pos.offset(x, 0, z), AllBlocks.FLUID_TANK.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_MOVE_BY_PISTON);
                     context.getLevel().updateNeighborsAt(pos.offset(x, 0, z), AllBlocks.FLUID_TANK);
                     if (context.getLevel().isClientSide()) {
                         for (int i = 0; i < 30; i++) {
@@ -94,10 +94,17 @@ public class DistillationTankBlock extends Block implements IBE<DistillationTank
                 }
             }
             AllSoundEvents.WRENCH_REMOVE.playAt(context.getLevel(), pos.getX() + (double) width / 2, pos.getY() + 0.5, pos.getZ() + (double) width / 2, 2f, 1f, false);
-            if (!stackInTank.isEmpty() && context.getLevel().getBlockEntity(pos) instanceof FluidTankBlockEntity be){
-                FluidInventory fTank = CDGInv.fluidsAt(context.getLevel(), be.getBlockPos());
-                if (fTank != null)
-                    CDGInv.fill(fTank, stackInTank, false);
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < width; z++) {
+                    if (context.getLevel().getBlockEntity(pos.offset(x, 0, z)) instanceof FluidTankBlockEntity be)
+                        stackInTank.decrement(CDGInv.fill(be.getTank(0), stackInTank, false));
+                }
+            }
+            for (int x = 0; x < width; x++) {
+                for (int z = 0; z < width; z++) {
+                    if (!context.getLevel().isClientSide() && context.getLevel().getBlockEntity(pos.offset(x, 0, z)) instanceof FluidTankBlockEntity be && be.isController())
+                        ConnectivityHandler.formMulti(be);
+                }
             }
             if (!context.getPlayer().isCreative())
                 context.getPlayer().getInventory().placeItemBackInInventory(DISTILLATION_CONTROLLER.asStack(width*width), Prediction.SERVER_ONLY);
