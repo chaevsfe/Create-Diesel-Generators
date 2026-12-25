@@ -29,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
@@ -66,6 +67,19 @@ public class ChemicalSprayerProjectileEntity extends AbstractHurtingProjectile {
         getEntityData().set(DATA_FLUID, stack.isEmpty() ? "" : BuiltInRegistries.FLUID.getKey(stack.getFluid()).toString());
         getEntityData().set(DATA_FIRE, fire);
         getEntityData().set(DATA_COOLING, cooling);
+    }
+
+    private boolean isHarmful() {
+        if (fire)
+            return true;
+        return !cooling && !stack.getFluid().isSame(AllFluids.POTION) && !FluidHelper.isTag(stack, AllFluidTags.MILK);
+    }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        if (target instanceof Player player && getOwner() instanceof Player owner && isHarmful() && !owner.canHarmPlayer(player))
+            return false;
+        return super.canHitEntity(target);
     }
 
     @Override
