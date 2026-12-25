@@ -56,7 +56,7 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
     @NotNull
     protected EngineUpgrades upgrade = EngineUpgrades.EMPTY;
     protected FluidInventory fluidCapability;
-    protected FluidTank tankInventory = new CDGFluidTank(CDGFluids.BUCKET_UNITS, f -> sendData());
+    protected FluidTank tankInventory = new CDGFluidTank(CDGFluids.BUCKET_UNITS, f -> notifyUpdate());
     protected BlockPos controller;
     protected BlockPos lastKnownPos;
     protected boolean updateConnectivity = false;
