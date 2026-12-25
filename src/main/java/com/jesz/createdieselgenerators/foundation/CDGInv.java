@@ -1,5 +1,7 @@
 package com.jesz.createdieselgenerators.foundation;
 
+import com.zurrtum.create.content.processing.basin.BasinBlock;
+import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import com.zurrtum.create.infrastructure.fluids.FluidInventoryProvider;
@@ -14,6 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+
+import java.util.List;
 
 public class CDGInv {
 
@@ -104,6 +108,16 @@ public class CDGInv {
             container.setChanged();
         }
         return result;
+    }
+
+    public static boolean hasRoomInBasin(BasinBlockEntity basin, List<ItemStack> outputItems) {
+        if (basin.getBlockState().getValue(BasinBlock.FACING) != Direction.DOWN)
+            return true;
+
+        basin.itemCapability.disableCheck();
+        boolean hasRoom = basin.itemCapability.countSpace(outputItems, 9, 16);
+        basin.itemCapability.enableCheck();
+        return hasRoom;
     }
 
     public static int getFluidAmount(FluidInventory inventory) {
