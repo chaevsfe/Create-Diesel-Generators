@@ -3,6 +3,7 @@ package com.jesz.createdieselgenerators.content.tools;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.particles.ParticleOptions;
+import com.jesz.createdieselgenerators.CDGConfig;
 import com.jesz.createdieselgenerators.CDGEntityTypes;
 import com.jesz.createdieselgenerators.CDGRegistries;
 import com.jesz.createdieselgenerators.fuel_type.FuelType;
@@ -187,9 +188,10 @@ public class ChemicalSprayerProjectileEntity extends AbstractHurtingProjectile {
             Fluid fluid = level().getFluidState(BlockPos.containing(position())).getType();
             boolean flammable = FuelType.getTypeFor(level().registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluid).normal().speed() != 0;
 
-            if (flammable)
-                level().explode(null, getX(), getY(), getZ(), 3, Level.ExplosionInteraction.BLOCK);
-            else if (level().getFluidState(BlockPos.containing(position())).is(Fluids.FLOWING_WATER)
+            if (flammable) {
+                if (level() instanceof ServerLevel server && CDGConfig.server().COMBUSTIBLES_BLOW_UP.get() && mayInteract(server, blockPosition()))
+                    level().explode(this, getX(), getY(), getZ(), 3, Level.ExplosionInteraction.BLOCK);
+            } else if (level().getFluidState(BlockPos.containing(position())).is(Fluids.FLOWING_WATER)
                 || level().getFluidState(BlockPos.containing(position())).is(Fluids.WATER)) {
                 fire = false;
                 if (stack.getFluid().isSame(Fluids.LAVA))
