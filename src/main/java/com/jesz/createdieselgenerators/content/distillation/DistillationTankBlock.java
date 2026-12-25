@@ -2,6 +2,10 @@ package com.jesz.createdieselgenerators.content.distillation;
 
 import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
 import com.jesz.createdieselgenerators.CDGItems;
+import com.zurrtum.create.catnip.data.Couple;
+import com.zurrtum.create.content.fluids.FluidPropagator;
+import com.zurrtum.create.content.fluids.FluidTransportBehaviour;
+import com.zurrtum.create.content.fluids.PipeConnection;
 import com.zurrtum.create.AllBlocks;
 import com.zurrtum.create.AllSoundEvents;
 import com.zurrtum.create.api.connectivity.ConnectivityHandler;
@@ -103,12 +107,28 @@ public class DistillationTankBlock extends Block implements IBE<DistillationTank
                 CDGInv.fill(tank.getTank(0), stackInTank, false);
                 if (!joiningMixesFluids(tank))
                     ConnectivityHandler.formMulti(tank);
+                for (BlockPos part : BlockPos.betweenClosed(pos, pos.offset(width - 1, 0, width - 1)))
+                    reconnectPipes(context.getLevel(), part);
             }
             if (!context.getPlayer().isCreative())
                 context.getPlayer().getInventory().placeItemBackInInventory(DISTILLATION_CONTROLLER.asStack(width*width), Prediction.SERVER_ONLY);
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    static void reconnectPipes(Level level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            FluidTransportBehaviour pipe = FluidPropagator.getPipe(level, pos.relative(direction));
+            Direction side = direction.getOpposite();
+            if (pipe == null || pipe.interfaces == null || !pipe.interfaces.containsKey(side))
+                continue;
+            Couple<Float> pressure = pipe.interfaces.get(side).getPressure();
+            PipeConnection connection = new PipeConnection(side);
+            connection.addPressure(true, pressure.getFirst());
+            connection.addPressure(false, pressure.getSecond());
+            pipe.interfaces.put(side, connection);
+        }
     }
 
     private static void formLayer(FluidTankBlockEntity tank, int width) {
