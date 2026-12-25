@@ -67,6 +67,12 @@ public class DieselEngineBlockEntity extends GeneratingKineticBlockEntity implem
     }
 
     @Override
+    public void writeSafe(ValueOutput tag) {
+        super.writeSafe(tag);
+        tag.putString("Upgrade", upgrade.getId().toString());
+    }
+
+    @Override
     protected void read(ValueInput tag, boolean clientPacket) {
         super.read(tag, clientPacket);
         upgrade = EngineUpgrades.get(Identifier.parse(tag.getStringOr("Upgrade", "")));
