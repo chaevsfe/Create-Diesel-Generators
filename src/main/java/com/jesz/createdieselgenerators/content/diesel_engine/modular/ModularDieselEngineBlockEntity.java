@@ -56,7 +56,7 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
     @NotNull
     protected EngineUpgrades upgrade = EngineUpgrades.EMPTY;
     protected FluidInventory fluidCapability;
-    protected FluidTank tankInventory = new CDGFluidTank(CDGFluids.BUCKET_UNITS, f -> notifyUpdate());
+    protected FluidTank tankInventory = new CDGFluidTank(CDGFluids.BUCKET_UNITS, f -> onFluidChanged());
     protected BlockPos controller;
     protected BlockPos lastKnownPos;
     protected boolean updateConnectivity = false;
@@ -71,9 +71,24 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
     private float cachedFuelSpeed = 0f;
     private float cachedFuelCapacity = 0f;
     private float cachedBurnRate = 0f;
+    private static final int SYNC_RATE = 8;
+    private int syncCooldown;
+    private boolean queuedSync;
 
     public ModularDieselEngineBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
         super(typeIn, pos, state);
+    }
+
+    private void onFluidChanged() {
+        setChanged();
+        if (level == null || level.isClientSide())
+            return;
+        if (syncCooldown > 0) {
+            queuedSync = true;
+            return;
+        }
+        sendData();
+        syncCooldown = SYNC_RATE;
     }
 
     public void resetConnectivity() {
@@ -143,6 +158,10 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
             com.jesz.createdieselgenerators.client.sound.CDGSounds.tickEngine(this);
         super.tick();
 
+        if (syncCooldown > 0 && --syncCooldown == 0 && queuedSync) {
+            queuedSync = false;
+            onFluidChanged();
+        }
         if (updateCapability) {
             updateCapability = false;
             refreshCapability();
