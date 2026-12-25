@@ -1,7 +1,6 @@
 package com.jesz.createdieselgenerators.content.oil_barrel;
 
 import com.jesz.createdieselgenerators.CDGBlockEntityTypes;
-import com.zurrtum.create.api.connectivity.ConnectivityHandler;
 import com.zurrtum.create.content.equipment.wrench.IWrenchable;
 import com.zurrtum.create.foundation.block.IBE;
 import net.minecraft.core.BlockPos;
@@ -89,7 +88,7 @@ public class OilBarrelBlock extends Block implements IBE<OilBarrelBlockEntity>, 
         if (!context.getLevel().isClientSide() && context.getClickedFace().getAxis() != state.getValue(AXIS)) {
             BlockEntity be = context.getLevel().getBlockEntity(context.getClickedPos());
             if (be instanceof OilBarrelBlockEntity tankBE) {
-                ConnectivityHandler.splitMulti(tankBE);
+                tankBE.splitEvenly();
                 tankBE.removeController(true);
                 tankBE.preventConnectivityUpdate();
             }
