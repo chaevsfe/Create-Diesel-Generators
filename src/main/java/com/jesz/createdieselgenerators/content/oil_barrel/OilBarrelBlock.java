@@ -89,6 +89,7 @@ public class OilBarrelBlock extends Block implements IBE<OilBarrelBlockEntity>, 
             if (be instanceof OilBarrelBlockEntity tankBE) {
                 ConnectivityHandler.splitMulti(tankBE);
                 tankBE.removeController(true);
+                tankBE.preventConnectivityUpdate();
             }
         }
         return IWrenchable.super.onWrenched(state, context);
