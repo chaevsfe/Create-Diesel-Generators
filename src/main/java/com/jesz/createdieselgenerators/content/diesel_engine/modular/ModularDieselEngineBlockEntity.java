@@ -155,9 +155,10 @@ public class ModularDieselEngineBlockEntity extends GeneratingKineticBlockEntity
                 return;
             ModularDieselEngineBlockEntity controller = getControllerBE();
 
-            if (controller.upgrade == EngineUpgrades.EMPTY)
+            if (controller.upgrade == EngineUpgrades.EMPTY) {
                 controller.upgrade = upgrade;
-            else
+                controller.notifyUpdate();
+            } else
                 Block.popResource(level, getBlockPos(), upgrade.getItem());
             upgrade = EngineUpgrades.EMPTY;
 
