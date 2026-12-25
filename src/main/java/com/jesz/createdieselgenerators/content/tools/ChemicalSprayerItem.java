@@ -86,6 +86,7 @@ public class ChemicalSprayerItem extends Item implements FueledToolItem {
             if (count % 2 == 0) {
                 boolean fire = FuelType.getTypeFor(level.registryAccess().lookupOrThrow(CDGRegistries.FUEL_TYPE), fluidStack.getFluid()).normal().speed() != 0;
                 ChemicalSprayerProjectileEntity projectile = ChemicalSprayerProjectileEntity.spray(level, fluidStack, (fire && lighter) || fluidStack.getFluid().isSame(Fluids.LAVA), fluidStack.getFluid().isSame(Fluids.WATER));
+                projectile.setOwner(player);
                 projectile.setPos(player.position().add(0, 1.5f, 0));
                 projectile.shootFromRotation(player, player.getXRot() + new Random().nextFloat(-5, 5), player.getYRot() + new Random().nextFloat(-5, 5), 0.0f, 1.0f, 1.0f);
                 level.addFreshEntity(projectile);
