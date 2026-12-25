@@ -223,6 +223,8 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         if (controller.equals(this.controller))
             return;
         this.controller = controller;
+        if (!isController() && level.getBlockEntity(controller) instanceof OilBarrelBlockEntity be)
+            CDGInv.drain(tankInventory, CDGInv.fill(be.tankInventory, tankInventory.getFluid(), false), false);
 
         refreshCapability();
         setChanged();
