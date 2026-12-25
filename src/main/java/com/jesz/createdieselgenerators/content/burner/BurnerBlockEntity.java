@@ -34,7 +34,7 @@ import com.jesz.createdieselgenerators.CDGFluids;
 public class BurnerBlockEntity extends KineticBlockEntity implements IHaveGoggleInformation {
     public float heat = -1;
     public int redstoneOutput = 0;
-    CDGFluidTank tank = new CDGFluidTank(CDGFluids.mb(100), f -> {});
+    CDGFluidTank tank = new CDGFluidTank(CDGFluids.mb(100), f -> onFluidChanged());
 
     public float valveState = 0.2f;
     public float prevValveState;
@@ -43,11 +43,27 @@ public class BurnerBlockEntity extends KineticBlockEntity implements IHaveGoggle
     boolean ignited = false;
     int ignitionTries;
     public int redstonePower = 0;
+    private static final int SYNC_RATE = 8;
+    private int syncCooldown;
+    private boolean queuedSync;
+
+    private void onFluidChanged() {
+        setChanged();
+        queuedSync = true;
+    }
 
     @Override
     public void tick() {
         tick = (tick + 1) & 0xFFFF;
         super.tick();
+
+        if (syncCooldown > 0)
+            syncCooldown--;
+        else if (queuedSync && !level.isClientSide()) {
+            queuedSync = false;
+            syncCooldown = SYNC_RATE - 1;
+            sendData();
+        }
 
         if (level != null && level.isClientSide())
             tickAudio();
@@ -84,11 +100,8 @@ public class BurnerBlockEntity extends KineticBlockEntity implements IHaveGoggle
                         ignited = true;
                 }
             }
-            if ((int)(tick % (10 / valveOrRedstoneState)) == 0) {
+            if ((int)(tick % (10 / valveOrRedstoneState)) == 0)
                 CDGInv.drain(tank, CDGFluids.MB, false);
-                sendData();
-                setChanged();
-            }
         }
         if (level.isClientSide())
             return;
