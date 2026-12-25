@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -204,6 +205,28 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         refreshCapability();
         setChanged();
         sendData();
+    }
+
+    public void splitEvenly() {
+        OilBarrelBlockEntity controllerBE = getControllerBE();
+        if (controllerBE == null)
+            return;
+        List<OilBarrelBlockEntity> parts = new ArrayList<>();
+        controllerBE.findPart(part -> {
+            if (part != null && part.getController().equals(controllerBE.worldPosition))
+                parts.add(part);
+            return false;
+        });
+        FluidStack fluid = controllerBE.getFluid(0);
+        ConnectivityHandler.splitMulti(controllerBE);
+
+        int left = fluid.getAmount();
+        int unit = left < parts.size() * CDGFluids.MB ? 1 : CDGFluids.MB;
+        for (int i = 0; i < parts.size() && left > 0; i++) {
+            int share = Math.min(left, Mth.positiveCeilDiv(left, (parts.size() - i) * unit) * unit);
+            parts.get(i).tankInventory.setFluid(fluid.copyWithAmount(share));
+            left -= share;
+        }
     }
 
     @Override
