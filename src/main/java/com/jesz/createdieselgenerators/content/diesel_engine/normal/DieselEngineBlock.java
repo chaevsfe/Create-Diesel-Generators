@@ -105,7 +105,7 @@ public class DieselEngineBlock extends DirectionalKineticBlock implements Specia
                     if (!context.getPlayer().isCreative())
                         context.getPlayer().getInventory().placeItemBackInInventory(be.upgrade.getItem());
                     be.upgrade = EngineUpgrades.EMPTY;
-                    be.sendData();
+                    be.notifyUpdate();
                     IWrenchable.playRotateSound(context.getLevel(), context.getClickedPos());
                 }
             }
@@ -187,6 +187,7 @@ public class DieselEngineBlock extends DirectionalKineticBlock implements Specia
                     if(!player.isCreative())
                         stack.shrink(1);
                     be.upgrade = upgrade;
+                    be.notifyUpdate();
                     IWrenchable.playRotateSound(level, pos);
                 });
                 return InteractionResult.SUCCESS;

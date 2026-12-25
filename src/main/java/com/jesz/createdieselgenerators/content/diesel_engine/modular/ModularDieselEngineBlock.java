@@ -140,9 +140,9 @@ public class ModularDieselEngineBlock extends HorizontalKineticBlock implements 
 
                     if (!player.isCreative())
                         stack.shrink(1);
-                    be.upgrade = upgrade;
+                    controller.upgrade = upgrade;
                     IWrenchable.playRotateSound(level, pos);
-                    controller.sendData();
+                    controller.notifyUpdate();
                 });
                 return InteractionResult.SUCCESS;
             }
@@ -192,7 +192,7 @@ public class ModularDieselEngineBlock extends HorizontalKineticBlock implements 
                 context.getPlayer().getInventory().placeItemBackInInventory(controller.upgrade.getItem());
 
             controller.upgrade = EngineUpgrades.EMPTY;
-            controller.sendData();
+            controller.notifyUpdate();
             IWrenchable.playRotateSound(context.getLevel(), context.getClickedPos());
         });
         return InteractionResult.SUCCESS;

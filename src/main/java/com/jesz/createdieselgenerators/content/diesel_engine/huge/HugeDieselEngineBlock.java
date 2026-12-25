@@ -94,7 +94,7 @@ public class HugeDieselEngineBlock extends Block implements IBE<HugeDieselEngine
                     if (!player.isCreative())
                         stack.shrink(1);
                     be.upgrade = upgrade;
-                    be.sendData();
+                    be.notifyUpdate();
                     IWrenchable.playRotateSound(level, pos);
                 });
                 return InteractionResult.SUCCESS;
@@ -141,7 +141,7 @@ public class HugeDieselEngineBlock extends Block implements IBE<HugeDieselEngine
                     if (!context.getPlayer().isCreative())
                         context.getPlayer().getInventory().placeItemBackInInventory(be.upgrade.getItem());
                     be.upgrade = EngineUpgrades.EMPTY;
-                    be.sendData();
+                    be.notifyUpdate();
                     IWrenchable.playRotateSound(context.getLevel(), context.getClickedPos());
                 }
             }
