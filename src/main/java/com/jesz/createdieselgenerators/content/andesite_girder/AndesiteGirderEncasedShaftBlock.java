@@ -34,7 +34,7 @@ public class AndesiteGirderEncasedShaftBlock extends GirderEncasedShaftBlock {
     @Override
     public ItemRequirement getRequiredItems(BlockState state, BlockEntity be) {
         return ItemRequirement.of(AllBlocks.SHAFT.defaultBlockState(), be)
-                .union(ItemRequirement.of(AllBlocks.METAL_GIRDER.defaultBlockState(), be));
+                .union(ItemRequirement.of(CDGBlocks.ANDESITE_GIRDER.getDefaultState(), be));
     }
 
     @Override
