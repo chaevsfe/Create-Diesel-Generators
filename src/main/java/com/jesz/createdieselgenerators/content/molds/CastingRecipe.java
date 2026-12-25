@@ -5,8 +5,10 @@ import com.jesz.createdieselgenerators.recipe.CDGProcessingRecipe;
 import com.jesz.createdieselgenerators.recipe.CDGRecipeParams;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.zurrtum.create.content.processing.basin.BasinBlock;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
+import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -17,7 +19,6 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class CastingRecipe extends CDGProcessingRecipe<RecipeInput> {
@@ -74,14 +75,25 @@ public class CastingRecipe extends CDGProcessingRecipe<RecipeInput> {
         if (!hasMold(basin))
             return 0;
 
-        List<ItemStack> recipeOutputItems = new ArrayList<>();
-        if (!simulate)
-            recipeOutputItems.addAll(rollResults(basin.getLevel().getRandom()));
+        List<ItemStack> recipeOutputItems = rollResults(basin.getLevel().getRandom());
 
-        if (!basin.acceptOutputs(recipeOutputItems, List.of(), false))
+        if (!basin.acceptOutputs(recipeOutputItems, List.of(), true) || !hasRoomFor(basin, recipeOutputItems))
             return 0;
 
+        if (!simulate)
+            basin.acceptOutputs(recipeOutputItems, List.of(), false);
+
         return getFluidIngredients().getFirst().amount();
+    }
+
+    private static boolean hasRoomFor(BasinBlockEntity basin, List<ItemStack> outputItems) {
+        if (basin.getBlockState().getValue(BasinBlock.FACING) != Direction.DOWN)
+            return true;
+
+        basin.itemCapability.disableCheck();
+        boolean hasRoom = basin.itemCapability.countSpace(outputItems, 9, 16);
+        basin.itemCapability.enableCheck();
+        return hasRoom;
     }
 
     @Override
