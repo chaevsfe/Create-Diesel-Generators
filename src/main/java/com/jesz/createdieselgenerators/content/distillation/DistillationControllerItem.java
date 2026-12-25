@@ -110,6 +110,9 @@ public class DistillationControllerItem extends Item {
             be.updateVerticalMulti();
             be.updateTemperature();
         }
+        if (!context.getLevel().isClientSide())
+            for (BlockPos pos : positions)
+                DistillationTankBlock.reconnectPipes(context.getLevel(), pos);
 
         return InteractionResult.SUCCESS;
 
