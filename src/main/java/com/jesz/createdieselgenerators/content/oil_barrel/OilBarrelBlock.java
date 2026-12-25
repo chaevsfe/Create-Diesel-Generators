@@ -17,14 +17,12 @@ import net.minecraft.world.item.DyeItem;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -81,19 +79,6 @@ public class OilBarrelBlock extends Block implements IBE<OilBarrelBlockEntity>, 
     @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return RotatedPillarBlock.rotatePillar(state, rotation);
-    }
-
-    @Override
-    public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        if (!context.getLevel().isClientSide() && context.getClickedFace().getAxis() != state.getValue(AXIS)) {
-            BlockEntity be = context.getLevel().getBlockEntity(context.getClickedPos());
-            if (be instanceof OilBarrelBlockEntity tankBE) {
-                tankBE.splitEvenly();
-                tankBE.removeController(true);
-                tankBE.preventConnectivityUpdate();
-            }
-        }
-        return IWrenchable.super.onWrenched(state, context);
     }
 
     @Override

@@ -207,7 +207,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
         sendData();
     }
 
-    public void splitEvenly() {
+    private void splitEvenly() {
         OilBarrelBlockEntity controllerBE = getControllerBE();
         if (controllerBE == null)
             return;
@@ -221,6 +221,16 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             parts.get(i).tankInventory.setFluid(fluid.copyWithAmount(share));
             left -= share;
         }
+    }
+
+    @Override
+    public void setBlockState(BlockState state) {
+        if (hasLevel() && !level.isClientSide() && state.getValue(AXIS) != getMainConnectionAxis()) {
+            splitEvenly();
+            removeController(true);
+            preventConnectivityUpdate();
+        }
+        super.setBlockState(state);
     }
 
     List<OilBarrelBlockEntity> takeApart() {
