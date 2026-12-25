@@ -86,11 +86,11 @@ public class OilBarrelBlock extends Block implements IBE<OilBarrelBlockEntity>, 
 
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        if (context.getClickedFace().getAxis() != state.getValue(AXIS)) {
+        if (!context.getLevel().isClientSide() && context.getClickedFace().getAxis() != state.getValue(AXIS)) {
             BlockEntity be = context.getLevel().getBlockEntity(context.getClickedPos());
             if (be instanceof OilBarrelBlockEntity tankBE) {
-                context.getLevel().removeBlockEntity(context.getClickedPos());
                 ConnectivityHandler.splitMulti(tankBE);
+                tankBE.removeController(true);
             }
         }
         return IWrenchable.super.onWrenched(state, context);
