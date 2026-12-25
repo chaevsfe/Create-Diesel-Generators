@@ -38,8 +38,12 @@ import net.minecraft.world.phys.Vec3;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
 import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static com.jesz.createdieselgenerators.CDGItems.DISTILLATION_CONTROLLER;
 import net.minecraft.world.level.ScheduledTickAccess;
@@ -93,23 +97,66 @@ public class DistillationTankBlock extends Block implements IBE<DistillationTank
                 }
             }
             AllSoundEvents.WRENCH_REMOVE.playAt(context.getLevel(), pos.getX() + (double) width / 2, pos.getY() + 0.5, pos.getZ() + (double) width / 2, 2f, 1f, false);
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    if (context.getLevel().getBlockEntity(pos.offset(x, 0, z)) instanceof FluidTankBlockEntity be)
-                        stackInTank.decrement(CDGInv.fill(be.getTank(0), stackInTank, false));
-                }
-            }
-            for (int x = 0; x < width; x++) {
-                for (int z = 0; z < width; z++) {
-                    if (!context.getLevel().isClientSide() && context.getLevel().getBlockEntity(pos.offset(x, 0, z)) instanceof FluidTankBlockEntity be && be.isController())
-                        ConnectivityHandler.formMulti(be);
-                }
+            if (!context.getLevel().isClientSide() && context.getLevel().getBlockEntity(pos) instanceof FluidTankBlockEntity tank) {
+                formLayer(tank, width);
+                CDGInv.fill(tank.getTank(0), stackInTank, false);
+                if (!joiningMixesFluids(tank))
+                    ConnectivityHandler.formMulti(tank);
             }
             if (!context.getPlayer().isCreative())
                 context.getPlayer().getInventory().placeItemBackInInventory(DISTILLATION_CONTROLLER.asStack(width*width));
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    private static void formLayer(FluidTankBlockEntity tank, int width) {
+        BlockPos origin = tank.getBlockPos();
+        for (BlockPos pos : BlockPos.betweenClosed(origin, origin.offset(width - 1, 0, width - 1))) {
+            if (pos.equals(origin) || !(tank.getLevel().getBlockEntity(pos) instanceof FluidTankBlockEntity part))
+                continue;
+            part.setController(origin);
+            part.setWidth(width);
+            part.notifyMultiUpdated();
+        }
+        tank.setTankSize(0, width * width);
+        tank.setWidth(width);
+        tank.notifyMultiUpdated();
+    }
+
+    private static boolean joiningMixesFluids(FluidTankBlockEntity tank) {
+        BlockPos origin = tank.getBlockPos();
+        int reach = tank.getMaxWidth() - 1;
+        Map<BlockPos, FluidStack> fluids = new HashMap<>();
+        Deque<BlockPos> frontier = new ArrayDeque<>(List.of(origin));
+        while (!frontier.isEmpty()) {
+            BlockPos pos = frontier.poll();
+            if (fluids.containsKey(pos) || Math.abs(pos.getX() - origin.getX()) > reach || Math.abs(pos.getZ() - origin.getZ()) > reach)
+                continue;
+            FluidTankBlockEntity part = ConnectivityHandler.partAt(tank.getType(), tank.getLevel(), pos);
+            FluidTankBlockEntity controller = part == null ? null : part.getControllerBE();
+            if (controller == null)
+                continue;
+            fluids.put(pos, controller.getFluid(0));
+            for (Direction direction : Direction.values())
+                frontier.add(pos.relative(direction));
+        }
+
+        int lowestEmpty = Integer.MAX_VALUE;
+        for (Map.Entry<BlockPos, FluidStack> entry : fluids.entrySet())
+            if (entry.getValue().isEmpty())
+                lowestEmpty = Math.min(lowestEmpty, entry.getKey().getY());
+
+        FluidStack first = FluidStack.EMPTY;
+        for (Map.Entry<BlockPos, FluidStack> entry : fluids.entrySet()) {
+            FluidStack fluid = entry.getValue();
+            if (fluid.isEmpty() || entry.getKey().getY() < lowestEmpty)
+                continue;
+            if (!first.isEmpty() && !tank.matches(first, fluid))
+                return true;
+            first = fluid;
+        }
+        return false;
     }
 
     @Override
