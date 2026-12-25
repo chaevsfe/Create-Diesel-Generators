@@ -1,6 +1,7 @@
 package com.jesz.createdieselgenerators.content.molds;
 
 import com.jesz.createdieselgenerators.CDGRecipes;
+import com.jesz.createdieselgenerators.foundation.CDGInv;
 import com.jesz.createdieselgenerators.recipe.CDGProcessingRecipe;
 import com.jesz.createdieselgenerators.recipe.CDGRecipeParams;
 import com.mojang.serialization.MapCodec;
@@ -100,7 +101,7 @@ public class CompressionMoldingRecipe extends CDGProcessingRecipe<BasinInput> im
         if (!BasinRecipe.matchFluidIngredient(input, fluidIngredients()))
             return false;
         ProcessingOutput.rollOutput(input.random(), getRollableResults(), outputs::add);
-        return input.acceptOutputs(outputs, getFluidResults(), true);
+        return input.acceptOutputs(outputs, getFluidResults(), true) && CDGInv.hasRoomInBasin(input.blockEntity(), outputs);
     }
 
     @Override
@@ -116,7 +117,7 @@ public class CompressionMoldingRecipe extends CDGProcessingRecipe<BasinInput> im
         if (!BasinRecipe.prepareFluidCraft(input, fluidIngredients(), commit))
             return false;
         ProcessingOutput.rollOutput(input.random(), getRollableResults(), outputs::add);
-        if (!input.acceptOutputs(outputs, getFluidResults(), true))
+        if (!input.acceptOutputs(outputs, getFluidResults(), true) || !CDGInv.hasRoomInBasin(input.blockEntity(), outputs))
             return false;
         commit.forEach(Runnable::run);
         return input.acceptOutputs(outputs, getFluidResults(), false);

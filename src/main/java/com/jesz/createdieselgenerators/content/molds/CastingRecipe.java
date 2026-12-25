@@ -1,14 +1,13 @@
 package com.jesz.createdieselgenerators.content.molds;
 
 import com.jesz.createdieselgenerators.CDGRecipes;
+import com.jesz.createdieselgenerators.foundation.CDGInv;
 import com.jesz.createdieselgenerators.recipe.CDGProcessingRecipe;
 import com.jesz.createdieselgenerators.recipe.CDGRecipeParams;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.zurrtum.create.content.processing.basin.BasinBlock;
 import com.zurrtum.create.content.processing.basin.BasinBlockEntity;
 import com.zurrtum.create.infrastructure.fluids.FluidStack;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -77,23 +76,13 @@ public class CastingRecipe extends CDGProcessingRecipe<RecipeInput> {
 
         List<ItemStack> recipeOutputItems = rollResults(basin.getLevel().getRandom());
 
-        if (!basin.acceptOutputs(recipeOutputItems, List.of(), true) || !hasRoomFor(basin, recipeOutputItems))
+        if (!basin.acceptOutputs(recipeOutputItems, List.of(), true) || !CDGInv.hasRoomInBasin(basin, recipeOutputItems))
             return 0;
 
         if (!simulate)
             basin.acceptOutputs(recipeOutputItems, List.of(), false);
 
         return getFluidIngredients().getFirst().amount();
-    }
-
-    private static boolean hasRoomFor(BasinBlockEntity basin, List<ItemStack> outputItems) {
-        if (basin.getBlockState().getValue(BasinBlock.FACING) != Direction.DOWN)
-            return true;
-
-        basin.itemCapability.disableCheck();
-        boolean hasRoom = basin.itemCapability.countSpace(outputItems, 9, 16);
-        basin.itemCapability.enableCheck();
-        return hasRoom;
     }
 
     @Override
