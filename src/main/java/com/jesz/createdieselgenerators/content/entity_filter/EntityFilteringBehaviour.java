@@ -47,20 +47,21 @@ public class EntityFilteringBehaviour extends ServerFilteringBehaviour {
         if (level.isClientSide())
             return;
 
+        if (!toApply.isEmpty() && !(toApply.getItem() instanceof EntityFilterItem)) {
+            deny(player, Component.translatable("create.logistics.filter.invalid_item"));
+            return;
+        }
+
         if (getFilter().getItem() instanceof EntityFilterItem) {
-            if (!player.isCreative() || !hasCopyOf(player, getFilter()))
-                player.getInventory()
-                        .placeItemBackInInventory(getFilter(), Prediction.SERVER_ONLY);
+            ItemStack current = getFilter().copy();
+            if (!player.isCreative() || !hasCopyOf(player, current))
+                player.getInventory().placeItemBackInInventory(current, Prediction.SERVER_ONLY);
         }
 
         if (toApply.getItem() instanceof EntityFilterItem)
             toApply.setCount(1);
 
-        if (!super.setFilter(side, toApply)) {
-            CDGInv.actionBar(player, Component.translatable("create.logistics.filter.invalid_item"), true);
-            AllSoundEvents.DENY.playOnServer(player.level(), player.blockPosition(), 1, 1);
-            return;
-        }
+        super.setFilter(side, toApply);
 
         if (!player.isCreative()) {
             if (toApply.getItem() instanceof EntityFilterItem) {
