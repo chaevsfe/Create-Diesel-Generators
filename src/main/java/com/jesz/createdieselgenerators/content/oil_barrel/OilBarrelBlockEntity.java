@@ -37,8 +37,10 @@ import com.zurrtum.create.infrastructure.fluids.FluidInventory;
 import com.zurrtum.create.foundation.fluid.FluidTank;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import static com.jesz.createdieselgenerators.content.oil_barrel.OilBarrelBlock.AXIS;
@@ -234,19 +236,27 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
     }
 
     List<OilBarrelBlockEntity> takeApart() {
-        List<OilBarrelBlockEntity> parts = new ArrayList<>();
-        findPart(part -> {
-            if (part != null && part.getController().equals(worldPosition))
-                parts.add(part);
-            return false;
-        });
+        Set<OilBarrelBlockEntity> parts = new LinkedHashSet<>();
+        collectParts(getMainConnectionAxis(), parts);
+        for (Direction.Axis axis : Direction.Axis.VALUES) {
+            if (parts.size() < getTotalTankSize())
+                collectParts(axis, parts);
+        }
         tankInventory.setFluid(FluidStack.EMPTY);
         tankInventory.setCapacity(getCapacityMultiplier());
         for (OilBarrelBlockEntity part : parts) {
             part.tankInventory.setCapacity(getCapacityMultiplier());
             part.removeController(true);
         }
-        return parts;
+        return new ArrayList<>(parts);
+    }
+
+    private void collectParts(Direction.Axis axis, Set<OilBarrelBlockEntity> parts) {
+        findPart(axis, part -> {
+            if (part != null && part.getController().equals(worldPosition))
+                parts.add(part);
+            return false;
+        });
     }
 
     @Override
@@ -465,7 +475,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             return;
         }
         if (isController())
-            findPart(part -> {
+            findPart(getMainConnectionAxis(), part -> {
                 if (part == null || part.movedFluid == null)
                     return false;
                 tankInventory.setFluid(part.movedFluid);
@@ -474,8 +484,7 @@ public class OilBarrelBlockEntity extends SmartBlockEntity implements IMultiBloc
             });
     }
 
-    private boolean findPart(Predicate<OilBarrelBlockEntity> test) {
-        Direction.Axis axis = getMainConnectionAxis();
+    private boolean findPart(Direction.Axis axis, Predicate<OilBarrelBlockEntity> test) {
         for (int length = 0; length < height; length++) {
             for (int x = 0; x < width; x++) {
                 for (int z = 0; z < width; z++) {
